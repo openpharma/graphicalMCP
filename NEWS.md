@@ -77,5 +77,8 @@
 
 # graphicalMCP (development version)
 
+* Gave an informative error when a graph has lost or has inconsistent hypothesis names (e.g. after `graph$hypotheses <- c(0.6, 0.4)`), instead of a cryptic downstream failure (Issue #110)
+* Fixed `graph_calculate_power()` for boundary marginal power values of 0 or 1: Bonferroni testing no longer hangs, and Hochberg testing no longer over-rejects, when a simulated p-value is exactly 0 or 1 (Issue #47)
+* `graph_calculate_power()` now requires `alpha` to be strictly between 0 and 1, since marginal power is undefined at `alpha` of 0 or 1 (previously these produced an error or silently wrong power) (Issue #47)
 * Added `graph_test_shortcut_gsDesign()`, which performs the group sequential graphical procedure of `graph_test_shortcut_gsd()` with all group sequential calculations (boundaries and repeated p-values) delegated to the gsDesign package, using gsDesign's spending functions (`sfu`, `sfupar`) and spending time (`usTime`). The classical boundary families (`"OF"`, `"Pocock"`, `"WT"`) require the complete planned schedule, because gsDesign calibrates them on the analyses supplied; spending functions serve interim analyses. gsDesign is a suggested package and is only required by this function
 * Added a vignette on group sequential testing with `graph_test_shortcut_gsDesign()`, which reproduces the case studies of the group sequential testing vignette with gsDesign's spending functions and spending time
