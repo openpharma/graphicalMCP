@@ -1,11 +1,11 @@
 ---
-title: "Group Sequential Design with Graphical Approaches"
+title: "Graphical Approaches in Group Sequential Design"
 output:
   rmarkdown::html_vignette:
     number_sections: true
     toc: true
 vignette: >
-  %\VignetteIndexEntry{Group Sequential Design with Graphical Approaches}
+  %\VignetteIndexEntry{Graphical Approaches in Group Sequential Design}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -1169,6 +1169,15 @@ spending functions — including the separation of *spending time* from
 *information fraction* — is illustrated in the
 [Customizing Spending Functions: Spending Time] section of the oncology
 case study above.
+
+Note that wrapping only borrows `gsDesign`'s spending formulas; the
+boundaries and repeated p-values are still computed by `graphicalMCP`. To
+delegate the group sequential calculations themselves to `gsDesign`, use
+`graph_test_shortcut_gsDesign()`, which takes `gsDesign`'s spending functions,
+parameters, and spending time (`sfu`, `sfupar`, `usTime`) directly and is
+described in the
+[Graphical Approaches in Group Sequential Design: Combining graphicalMCP and gsDesign](group-sequential-testing-gsDesign.html)
+vignette.
 
 **rpact.** The `rpact` package computes group sequential designs via
 `getDesignGroupSequential()` but does not expose standalone spending
