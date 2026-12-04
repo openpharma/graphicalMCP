@@ -69,66 +69,111 @@ graph_generate_weights <- function(graph) {
 
   hyp_names <- names(graph$hypotheses)
   num_hyps <- length(graph$hypotheses)
+  num_intersections <- 2^num_hyps - 1
 
-  parents <- do.call(c, lapply(2^(seq_len(num_hyps) - 1), seq_len))
-  parents <- parents[-(2^num_hyps - 1)]
-
-  delete <- rep(rev(seq_len(num_hyps)), 2^(seq_len(num_hyps) - 1))
-  delete <- delete[-(2^num_hyps - 1)]
-
-  graphs <- vector("list", length(parents))
-  graphs[[1]] <- graph
-
-  matrix_weights <- matrix(nrow = 2^num_hyps - 1, ncol = num_hyps)
-  dimnames(matrix_weights) <- list(seq_len(2^num_hyps - 1), hyp_names)
+  # Each intersection hypothesis (child) is obtained from an earlier one
+  # (parent) by deleting a single hypothesis, so that only a one-step update
+  # of the parent graph is needed. The rows are ordered such that the last
+  # hypothesis is deleted from row 1 to give row 2, the second last hypothesis
+  # from rows 1-2 to give rows 3-4, the third last from rows 1-4 to give rows
+  # 5-8, and so on. All children that delete the same hypothesis are therefore
+  # calculated at once, with one row of `matrix_weights` and one slice of
+  # `transitions` per graph, rather than one graph at a time.
+  matrix_intersections <- matrix(0, nrow = num_intersections, ncol = num_hyps)
+  matrix_weights <- matrix(0, nrow = num_intersections, ncol = num_hyps)
+  matrix_intersections[1, ] <- 1
   matrix_weights[1, ] <- graph$hypotheses
 
-  for (i in seq_along(parents)) {
-    parent <- graphs[[parents[[i]]]]
-    del_index <- which(hyp_names[[delete[[i]]]] == names(parent$hypotheses))
+  # Transition weights of the graphs calculated so far, with dimensions
+  # graph x origin hypothesis x destination hypothesis. Deleted hypotheses keep
+  # their column, filled with zeros. A hypothesis is never deleted twice, so
+  # once it has been deleted from all graphs its row is no longer needed, and
+  # only the rows of hypotheses still to be deleted are kept.
+  transitions <- array(graph$transitions, dim = c(1, num_hyps, num_hyps))
+  num_graphs <- 1
 
-    init_hypotheses <- parent$hypotheses
-    init_transitions <- parent$transitions
+  for (delete in rev(seq_len(num_hyps))) {
+    parents <- seq_len(num_graphs)
+    # Deleting the only hypothesis of the last graph would leave an empty graph
+    if (delete == 1) parents <- parents[-num_graphs]
+    num_children <- length(parents)
+    if (num_children == 0) break
+    children <- num_graphs + seq_len(num_children)
 
-    hypotheses <- parent$hypotheses
-    transitions <- parent$transitions
+    # Transition weights from the deleted hypothesis: graph x destination
+    transitions_from_delete <- transitions[parents, delete, , drop = FALSE]
+    dim(transitions_from_delete) <- c(num_children, num_hyps)
 
-    hyp_nums <- seq_along(hypotheses)[-del_index]
+    # Hypothesis weights: w_j + w_delete * g_delete,j
+    weights_children <- matrix_weights[parents, , drop = FALSE] +
+      matrix_weights[parents, delete] * transitions_from_delete
+    weights_children[, delete] <- 0
+    matrix_weights[children, ] <- weights_children
 
-    for (hyp_num in hyp_nums) {
-      hypotheses[[hyp_num]] <-
-        init_hypotheses[[hyp_num]] +
-        init_hypotheses[[del_index]] * init_transitions[[del_index, hyp_num]]
+    intersections_children <- matrix_intersections[parents, , drop = FALSE]
+    intersections_children[, delete] <- 0
+    matrix_intersections[children, ] <- intersections_children
 
-      denominator <- 1 - init_transitions[[hyp_num, del_index]] *
-        init_transitions[[del_index, hyp_num]]
+    if (delete > 1) {
+      # Hypotheses still to be deleted, whose transition weights are updated
+      origins <- seq_len(delete - 1)
+      dims_children <- c(num_children, delete - 1, num_hyps)
 
-      for (end_num in hyp_nums) {
-        if (hyp_num == end_num || denominator <= 0) {
-          transitions[[hyp_num, end_num]] <- 0
-        } else {
-          transitions[[hyp_num, end_num]] <-
-            (init_transitions[[hyp_num, end_num]] +
-              init_transitions[[hyp_num, del_index]] *
-                init_transitions[[del_index, end_num]]) / denominator
-        }
-      }
+      # g_j,k for the origins j
+      transitions_parents <- transitions[parents, origins, , drop = FALSE]
+      # g_j,delete
+      transitions_to_delete <- transitions_parents[, , delete]
+      dim(transitions_to_delete) <- c(num_children, delete - 1)
+
+      # 1 - g_j,delete * g_delete,j
+      denominator <- 1 -
+        transitions_to_delete *
+          transitions_from_delete[, origins, drop = FALSE]
+
+      # Transition weights: (g_j,k + g_j,delete * g_delete,k) / denominator.
+      # The two factors of the product are expanded to graph x origin x
+      # destination: the first is constant over destinations, the second over
+      # origins.
+      transitions_children <- (
+        transitions_parents +
+          array(transitions_to_delete, dim = dims_children) *
+            array(
+              transitions_from_delete[
+                ,
+                rep(seq_len(num_hyps), each = delete - 1),
+                drop = FALSE
+              ],
+              dim = dims_children
+            )
+      ) / array(denominator, dim = dims_children)
+
+      transitions_children[array(denominator <= 0, dim = dims_children)] <- 0
+      # No transition from a hypothesis to itself
+      transitions_children[
+        cbind(
+          rep(seq_len(num_children), delete - 1),
+          rep(origins, each = num_children),
+          rep(origins, each = num_children)
+        )
+      ] <- 0
+      # No transition to the deleted hypothesis
+      transitions_children[, , delete] <- 0
+
+      transitions_all <- array(
+        0,
+        dim = c(num_graphs + num_children, delete - 1, num_hyps)
+      )
+      transitions_all[parents, , ] <- transitions_parents
+      transitions_all[children, , ] <- transitions_children
+      transitions <- transitions_all
     }
 
-    graphs[[i + 1]] <- structure(
-      list(
-        hypotheses = hypotheses[-del_index],
-        transitions =
-          as.matrix(transitions[-del_index, -del_index, drop = FALSE])
-      ),
-      class = "initial_graph"
-    )
-
-    matrix_weights[i + 1, ] <- hypotheses[-del_index][hyp_names]
+    num_graphs <- num_graphs + num_children
   }
 
-  matrix_intersections <- !is.na(matrix_weights)
-  matrix_weights[is.na(matrix_weights)] <- 0
+  weighting_strategy <- cbind(matrix_intersections, matrix_weights)
+  dimnames(weighting_strategy) <-
+    list(seq_len(num_intersections), c(hyp_names, hyp_names))
 
-  cbind(matrix_intersections, matrix_weights)
+  weighting_strategy
 }
