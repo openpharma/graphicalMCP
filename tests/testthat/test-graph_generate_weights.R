@@ -44,6 +44,35 @@ test_that("compare to gMCP", {
   )
 })
 
+test_that("compare to lrstat", {
+  skip_on_cran()
+  skip_if_not_installed("lrstat", "0.3.3")
+
+  # lrstat orders intersection hypotheses in the same way. It returns the
+  # hypothesis weights as a matrix or, in later versions, as the element
+  # `wgtmat` of a list that also has the indicators of intersection
+  # hypotheses as the element `inthyp`.
+  expect_matches_lrstat <- function(one_graph) {
+    num_hyps <- length(one_graph$hypotheses)
+    gw <- unname(graph_generate_weights(one_graph))
+    gw_lrstat <- lrstat::fwgtmat(one_graph$hypotheses, one_graph$transitions)
+
+    if (is.list(gw_lrstat)) {
+      expect_equal(gw[, seq_len(num_hyps), drop = FALSE], gw_lrstat$inthyp)
+      gw_lrstat <- gw_lrstat$wgtmat
+    }
+
+    expect_equal(gw[, seq_len(num_hyps) + num_hyps, drop = FALSE], gw_lrstat)
+  }
+
+  expect_matches_lrstat(g)
+  expect_matches_lrstat(bh10)
+  expect_matches_lrstat(graph)
+  expect_matches_lrstat(fallback_improved_1(c(0.5, 0.25, 0.25)))
+  expect_matches_lrstat(huque_etal())
+  expect_matches_lrstat(three_doses_two_primary_two_secondary())
+})
+
 # The weighting strategy calculated one graph at a time: each intersection
 # hypothesis is obtained from its parent graph by deleting one hypothesis,
 # using scalar updates (Algorithm 1 in Bretz et al., 2011). This is how
