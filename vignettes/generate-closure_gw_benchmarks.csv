@@ -1,34 +1,35 @@
 "num_hyps","char_expression","median"
-4,"gMCP",1.38159999999998
-4,"graphicalMCP simple",0.8127
-4,"graphicalMCP recursive",0.301899999999966
-4,"graphicalMCP parent-child",0.259899999999869
-4,"lrstat",0.0148000000002035
-6,"gMCP",8.54784999999991
-6,"graphicalMCP simple",4.06910000000016
-6,"graphicalMCP recursive",1.30850000000005
-6,"graphicalMCP parent-child",1.24550000000023
-6,"lrstat",0.0590999999998676
-8,"gMCP",53.3681999999999
-8,"graphicalMCP simple",24.7686500000001
-8,"graphicalMCP recursive",5.29030000000019
-8,"graphicalMCP parent-child",4.68369999999996
-8,"lrstat",0.308300000000372
-10,"gMCP",283.3824
-10,"graphicalMCP simple",208.6334
-10,"graphicalMCP recursive",43.5381
-10,"graphicalMCP parent-child",31.6932000000001
-12,"gMCP",2609.1675
-12,"graphicalMCP simple",1138.9188
-12,"graphicalMCP recursive",121.456
-12,"graphicalMCP parent-child",120.07
-12,"lrstat",10.0675000000002
-14,"gMCP",10749.7594
-14,"graphicalMCP simple",5238.8871
-14,"graphicalMCP recursive",613.2587
-14,"graphicalMCP parent-child",635.0258
-16,"gMCP",60536.2942
-16,"graphicalMCP simple",29817.7005
-16,"graphicalMCP recursive",3166.2913
-16,"graphicalMCP parent-child",2579.0905
-16,"lrstat",480.7511
+4,"gMCP",0.777114182710648
+4,"graphicalMCP simple",0.484989024698734
+4,"graphicalMCP parent-child",0.0488716177642345
+4,"lrstat",0.00270642340183258
+6,"gMCP",4.90884808823466
+6,"graphicalMCP simple",2.51582125201821
+6,"graphicalMCP parent-child",0.0832304358482361
+6,"lrstat",0.006847083568573
+8,"gMCP",30.403426848352
+8,"graphicalMCP simple",15.4325640760362
+8,"graphicalMCP parent-child",0.171585008502007
+8,"lrstat",0.0317348167300224
+10,"gMCP",194.808055646718
+10,"graphicalMCP simple",97.2937378101051
+10,"graphicalMCP parent-child",0.489416997879744
+10,"lrstat",0.27029262855649
+12,"gMCP",1199.95327293873
+12,"graphicalMCP simple",566.616965457797
+12,"graphicalMCP parent-child",1.9175698980689
+12,"lrstat",2.54072900861502
+14,"gMCP",6830.19943069667
+14,"graphicalMCP simple",3234.09549798816
+14,"graphicalMCP parent-child",9.24791861325502
+14,"lrstat",17.8915187716484
+16,"gMCP",35340.9955408424
+16,"graphicalMCP simple",17891.5485935286
+16,"graphicalMCP parent-child",39.9509742856026
+16,"lrstat",202.722900547087
+18,"graphicalMCP simple",99390.78750927
+18,"graphicalMCP parent-child",262.817380018532
+18,"lrstat",1198.64156004041
+20,"graphicalMCP simple",537567.283683456
+20,"graphicalMCP parent-child",1174.6464734897
+20,"lrstat",5880.51032181829
