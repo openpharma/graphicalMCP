@@ -83,3 +83,4 @@
 * Updated the vignette on generating the closure and the weighting strategy: it describes how `graph_generate_weights()` calculates blocks of intersection hypotheses at once, and its benchmark of approaches to calculating weighting strategies is regenerated and extended to 20 hypotheses
 * Fixed `graph_calculate_power()` for boundary marginal power values of 0 or 1: Bonferroni testing no longer hangs, and Hochberg testing no longer over-rejects, when a simulated p-value is exactly 0 or 1 (Issue #47)
 * `graph_calculate_power()` now requires `alpha` to be strictly between 0 and 1, since marginal power is undefined at `alpha` of 0 or 1 (previously these produced an error or silently wrong power) (Issue #47)
+* `graph_calculate_power()` is faster for Bonferroni tests: the shortcut procedure is now applied to all simulations at once instead of one simulation at a time. Results are unchanged, including under a given seed
