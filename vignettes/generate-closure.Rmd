@@ -75,7 +75,7 @@ This pattern also means that the calculation does not have to be done for one in
 
 ## Comparing different approaches to calculating weighting strategies
 
-To benchmark against existing approaches to calculating weighting strategies, we compare the following approaches: `gMCP::generateWeights()` [@rohmeyer-2024-gmcp], `lrstat::fwgtmat()` [@lu-2016-graphical], Approach 1 (graphicalMCP simple) and Approach 2 (graphicalMCP parent-child), where Approach 2 calculates a whole block of intersection hypotheses at once as described above. Graphs for the Holm procedure are used for the numbers of hypotheses of 4, 6, 8, 10, 12, 14, 16, 18, and 20, except that `gMCP::generateWeights()` is not run for more than 16 hypotheses because of its long computing time. Computing time (in median log-10 milliseconds) is plotted below. We can see that `gMCP::generateWeights()` is the slowest, followed by Approach 1 (graphicalMCP simple). Approach 2 (graphicalMCP parent-child) is faster than Approach 1 by a factor of 10 for 4 hypotheses and by a factor of several hundred (between about 280 and 470) for 12 or more hypotheses. `lrstat::fwgtmat()` is the fastest for up to 10 hypotheses, where it is faster than Approach 2 by at most a quarter of a millisecond, and Approach 2 is the fastest for 12 or more hypotheses. For example, for 20 hypotheses, Approach 2 takes about 1.2 seconds, compared to about 8.7 seconds for `lrstat::fwgtmat()` and about 9 minutes for Approach 1. Note that `lrstat::fwgtmat()` implements the calculation using C++, which is known to be faster than R. Given that Approach 2 takes at most a quarter of a millisecond longer than the C++ implementation and is faster for larger graphs, adding Rcpp dependency is not considered in `graphicalMCP`. For these considerations, we implement Approach 2 in `graphicalMCP::graph_generate_weights()`. The benchmark was run with R 4.4.3, `gMCP` 0.8-17, and `lrstat` 0.3.4.
+To benchmark against existing approaches to calculating weighting strategies, we compare the following approaches: `gMCP::generateWeights()` [@rohmeyer-2024-gmcp], `lrstat::fwgtmat()` [@lu-2016-graphical], Approach 1 (graphicalMCP simple) and Approach 2. Approach 2 is run in two ways: calculating one intersection hypothesis at a time (graphicalMCP parent-child (one at a time)), and calculating a whole block of intersection hypotheses at once as described above (graphicalMCP parent-child), which is how `graphicalMCP::graph_generate_weights()` is implemented. Graphs for the Holm procedure are used for the numbers of hypotheses of 4, 6, 8, 10, 12, 14, 16, 18, and 20, except that `gMCP::generateWeights()` is not run for more than 16 hypotheses because of its long computing time. Computing time (in median log-10 milliseconds) is plotted below. We can see that `gMCP::generateWeights()` is the slowest, followed by Approach 1 (graphicalMCP simple). Approach 2 calculated one intersection hypothesis at a time is faster than Approach 1 by a factor of about 4 for 4 hypotheses, increasing to a factor of about 16 for 20 hypotheses. Calculating a whole block at once is faster than calculating one intersection hypothesis at a time by a factor of about 3 for 4 hypotheses and by a factor of 25 to 40 for 10 or more hypotheses. Compared to Approach 1, it is faster by a factor of 10 for 4 hypotheses and by a factor of several hundred (between about 270 and 560) for 12 or more hypotheses. `lrstat::fwgtmat()` is faster than Approach 2 calculated one intersection hypothesis at a time for all numbers of hypotheses. Compared to Approach 2 calculated by block, `lrstat::fwgtmat()` is the fastest for up to 10 hypotheses, where it is faster by at most a quarter of a millisecond, and Approach 2 calculated by block is the fastest for 12 or more hypotheses. For example, for 20 hypotheses, Approach 2 takes about 1 second when calculated by block and about 34 seconds when calculated one intersection hypothesis at a time, compared to about 8 seconds for `lrstat::fwgtmat()` and about 9 minutes for Approach 1. Note that `lrstat::fwgtmat()` implements the calculation using C++, which is known to be faster than R. Given that Approach 2 calculated by block takes at most a quarter of a millisecond longer than the C++ implementation and is faster for larger graphs, adding Rcpp dependency is not considered in `graphicalMCP`. For these considerations, we implement Approach 2, calculating a whole block at once, in `graphicalMCP::graph_generate_weights()`. The benchmark was run with R 4.4.3, `gMCP` 0.8-17, and `lrstat` 0.3.4.
 
 ```{r plot-gw-benchmarks, fig.dim=c(8, 5), eval=TRUE}
 benchmarks <- read.csv(here::here("vignettes/generate-closure_gw_benchmarks.csv"))
@@ -84,6 +84,7 @@ benchmarks$char_expression <- factor(benchmarks$char_expression,
   levels = c(
     "gMCP",
     "graphicalMCP simple",
+    "graphicalMCP parent-child (one at a time)",
     "graphicalMCP parent-child",
     "lrstat"
   )
@@ -211,6 +212,76 @@ ggw_simple <- function(graph) {
   cbind(matrix_intersections, do.call(rbind, matrix_weights))
 }
 
+# Approach 2 with the one-step calculation done for one intersection
+# hypothesis at a time. This is how `graph_generate_weights()` was
+# implemented before a whole block was calculated at once
+ggw_one_at_a_time <- function(graph) {
+  hyp_names <- names(graph$hypotheses)
+  num_hyps <- length(graph$hypotheses)
+
+  parents <- do.call(c, lapply(2^(seq_len(num_hyps) - 1), seq_len))
+  parents <- parents[-(2^num_hyps - 1)]
+
+  delete <- rep(rev(seq_len(num_hyps)), 2^(seq_len(num_hyps) - 1))
+  delete <- delete[-(2^num_hyps - 1)]
+
+  graphs <- vector("list", length(parents))
+  graphs[[1]] <- graph
+
+  matrix_weights <- matrix(nrow = 2^num_hyps - 1, ncol = num_hyps)
+  dimnames(matrix_weights) <- list(seq_len(2^num_hyps - 1), hyp_names)
+  matrix_weights[1, ] <- graph$hypotheses
+
+  for (i in seq_along(parents)) {
+    parent <- graphs[[parents[[i]]]]
+    del_index <- which(hyp_names[[delete[[i]]]] == names(parent$hypotheses))
+
+    init_hypotheses <- parent$hypotheses
+    init_transitions <- parent$transitions
+
+    hypotheses <- parent$hypotheses
+    transitions <- parent$transitions
+
+    hyp_nums <- seq_along(hypotheses)[-del_index]
+
+    for (hyp_num in hyp_nums) {
+      hypotheses[[hyp_num]] <-
+        init_hypotheses[[hyp_num]] +
+        init_hypotheses[[del_index]] * init_transitions[[del_index, hyp_num]]
+
+      denominator <- 1 - init_transitions[[hyp_num, del_index]] *
+        init_transitions[[del_index, hyp_num]]
+
+      for (end_num in hyp_nums) {
+        if (hyp_num == end_num || denominator <= 0) {
+          transitions[[hyp_num, end_num]] <- 0
+        } else {
+          transitions[[hyp_num, end_num]] <-
+            (init_transitions[[hyp_num, end_num]] +
+              init_transitions[[hyp_num, del_index]] *
+                init_transitions[[del_index, end_num]]) / denominator
+        }
+      }
+    }
+
+    graphs[[i + 1]] <- structure(
+      list(
+        hypotheses = hypotheses[-del_index],
+        transitions =
+          as.matrix(transitions[-del_index, -del_index, drop = FALSE])
+      ),
+      class = "initial_graph"
+    )
+
+    matrix_weights[i + 1, ] <- hypotheses[-del_index][hyp_names]
+  }
+
+  matrix_intersections <- !is.na(matrix_weights)
+  matrix_weights[is.na(matrix_weights)] <- 0
+
+  cbind(matrix_intersections, matrix_weights)
+}
+
 vec_num_hyps <- 2:10 * 2
 
 benchmark_list <- lapply(
@@ -244,6 +315,7 @@ benchmark_list <- lapply(
         generateWeights(graph$transitions, graph$hypotheses)
       },
       `graphicalMCP simple` = ggw_simple(graph),
+      `graphicalMCP parent-child (one at a time)` = ggw_one_at_a_time(graph),
       `graphicalMCP parent-child` = graph_generate_weights(graph),
       lrstat = if (lrstat_runs) fwgtmat(graph$hypotheses, graph$transitions),
       check = FALSE,
@@ -271,6 +343,7 @@ benchmarks$char_expression <- ordered(
   c(
     "gMCP",
     "graphicalMCP simple",
+    "graphicalMCP parent-child (one at a time)",
     "graphicalMCP parent-child",
     "lrstat"
   )
