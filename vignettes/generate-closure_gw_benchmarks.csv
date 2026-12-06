@@ -1,35 +1,35 @@
 "num_hyps","char_expression","median"
-4,"gMCP",0.777114182710648
-4,"graphicalMCP simple",0.484989024698734
-4,"graphicalMCP parent-child",0.0488716177642345
-4,"lrstat",0.00270642340183258
-6,"gMCP",4.90884808823466
-6,"graphicalMCP simple",2.51582125201821
-6,"graphicalMCP parent-child",0.0832304358482361
-6,"lrstat",0.006847083568573
-8,"gMCP",30.403426848352
-8,"graphicalMCP simple",15.4325640760362
-8,"graphicalMCP parent-child",0.171585008502007
-8,"lrstat",0.0317348167300224
-10,"gMCP",194.808055646718
-10,"graphicalMCP simple",97.2937378101051
-10,"graphicalMCP parent-child",0.489416997879744
-10,"lrstat",0.27029262855649
-12,"gMCP",1199.95327293873
-12,"graphicalMCP simple",566.616965457797
-12,"graphicalMCP parent-child",1.9175698980689
-12,"lrstat",2.54072900861502
-14,"gMCP",6830.19943069667
-14,"graphicalMCP simple",3234.09549798816
-14,"graphicalMCP parent-child",9.24791861325502
-14,"lrstat",17.8915187716484
-16,"gMCP",35340.9955408424
-16,"graphicalMCP simple",17891.5485935286
-16,"graphicalMCP parent-child",39.9509742856026
-16,"lrstat",202.722900547087
-18,"graphicalMCP simple",99390.78750927
-18,"graphicalMCP parent-child",262.817380018532
-18,"lrstat",1198.64156004041
-20,"graphicalMCP simple",537567.283683456
-20,"graphicalMCP parent-child",1174.6464734897
-20,"lrstat",5880.51032181829
+4,"gMCP",0.775350257754326
+4,"graphicalMCP simple",0.484907068312168
+4,"graphicalMCP parent-child",0.048421323299408
+4,"lrstat",0.00381376594305038
+6,"gMCP",4.89699933677912
+6,"graphicalMCP simple",2.5038905441761
+6,"graphicalMCP parent-child",0.0829435884952545
+6,"lrstat",0.00791344791650772
+8,"gMCP",30.1480172201991
+8,"graphicalMCP simple",15.4482466168702
+8,"graphicalMCP parent-child",0.166664831340313
+8,"lrstat",0.033046118915081
+10,"gMCP",192.879047244787
+10,"graphicalMCP simple",96.3193322531879
+10,"graphicalMCP parent-child",0.475047156214714
+10,"lrstat",0.267074443399906
+12,"gMCP",1192.54174362868
+12,"graphicalMCP simple",560.025108978152
+12,"graphicalMCP parent-child",1.93610228598118
+12,"lrstat",2.49189790338278
+14,"gMCP",6762.34233938158
+14,"graphicalMCP simple",3234.53706782311
+14,"graphicalMCP parent-child",10.1584675721824
+14,"lrstat",18.2345863431692
+16,"gMCP",34539.9835016578
+16,"graphicalMCP simple",17910.853526555
+16,"graphicalMCP parent-child",43.3159256353974
+16,"lrstat",251.578336581588
+18,"graphicalMCP simple",99543.478355743
+18,"graphicalMCP parent-child",360.479790717363
+18,"lrstat",1512.39807810634
+20,"graphicalMCP simple",538988.555939868
+20,"graphicalMCP parent-child",1150.87065566331
+20,"lrstat",8744.51874475926
