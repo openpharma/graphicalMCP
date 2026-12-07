@@ -11,7 +11,10 @@ test_that("sequential_p <= repeated_p at the same analysis", {
   rp <- repeated_p(p, t, spending_of)
   sp <- sequential_p(p, t, spending_of)
 
-  expect_true(sp <= rp + 1e-6)
+  # Here the two p-values are equal in theory. Each is solved to a tolerance
+  # of 1e-6 with an integration that is random for three or more analyses, so
+  # their difference can be larger than 1e-6
+  expect_true(sp <= rp + 1e-5)
 })
 
 test_that("sequential_p equals cummin of repeated_p", {
