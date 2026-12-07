@@ -24,21 +24,19 @@ knitr::opts_chunk$set(
 
 ```{r setup, results="hide", message=FALSE, warning=FALSE}
 library(graphicalMCP)
-library(lrstat)
-library(gMCP)
 
 library(ggplot2)
-library(bench)
-library(gt)
 ```
 
 # Motivating example
 
 Consider a simple successive graph with four hypotheses. It has two primary hypotheses $H_1$ and $H_2$ and two secondary hypotheses $H_3$ and $H_4$. Initially, hypothesis weights are split equally between $H_1$ and $H_2$ with 0.5. Hypotheses $H_3$ and $H_4$ receive 0 hypothesis weights because $H_3 (H_4)$ is tested only if $H_1 (H_2)$ is rejected. Thus there is an edge from $H_1 (H_2)$ to $H_3 (H_4)$ with a transition weight of 1. When both $H_1$ and $H_3$ are rejected, their hypothesis weights are propagated to $H_2$; similarly, when both $H_2$ and $H_4$ are rejected, their hypothesis weights are propagated to $H_1$. Thus there is an edge from $H_3 (H_4)$ to $H_2 (H_1)$ with a transition weight of 1. A graphical multiple comparison procedure is illustrated below.
 
-```{r base-graph-1, fig.dim=c(3, 3)}
+```{r base-graph-1}
 ss_graph <- simple_successive_2()
+```
 
+```{r plot-base-graph-1, fig.dim=c(3, 3), eval = requireNamespace("igraph", quietly = TRUE)}
 plot(ss_graph, layout = "grid", vertex.size = 60)
 ```
 
@@ -195,6 +193,10 @@ benchmarks_plot_standard
 # Reference
 
 ```{r gw-benchmarks-functions, include = FALSE, eval = FALSE}
+library(lrstat)
+library(gMCP)
+library(bench)
+
 ggw_simple <- function(graph) {
   num_hyps <- length(graph$hypotheses)
 
@@ -483,6 +485,9 @@ gcp_conventional <- function(
 ```
 
 ```{r power-benchmarks-holm, include = FALSE, eval = FALSE}
+library(gMCP)
+library(bench)
+
 vec_num_hyps <- 2:8 * 2
 
 benchmark_list <- lapply(
@@ -567,6 +572,9 @@ write.csv(
 ```
 
 ```{r power-benchmarks-fixed-sequence, include = FALSE, eval = FALSE}
+library(gMCP)
+library(bench)
+
 vec_num_hyps <- 2:8 * 2
 
 benchmark_list <- lapply(
