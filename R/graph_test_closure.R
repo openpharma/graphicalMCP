@@ -312,13 +312,18 @@ graph_test_closure <- function(graph,
   # rejection comparisons to avoid false non-rejections at the boundary.
   tol <- if (any(test_types == "parametric")) 1e-6 else .Machine$double.eps
 
-  reject_intersection <- adjusted_p_intersection <= (alpha + tol)
+  # Adjusted p-values are rounded to 10 decimal places for rejection decisions
+  # only, as in `graph_test_shortcut()`. Hypothesis weights can be off by
+  # floating point differences that are larger than the machine epsilon, and
+  # an adjusted p-value that equals `alpha` in theory should still lead to a
+  # rejection. Reported adjusted p-values are not rounded
+  reject_intersection <- round(adjusted_p_intersection, 10) <= (alpha + tol)
 
   # The adjusted p-value for a *hypothesis* is the largest adjusted p-value for
   # the intersections containing that hypothesis
   adjusted_p_hypothesis <-
     apply(adjusted_p_intersection * matrix_intersections, 2, max, na.rm = TRUE)
-  reject_hypothesis <- adjusted_p_hypothesis <= (alpha + tol)
+  reject_hypothesis <- round(adjusted_p_hypothesis, 10) <= (alpha + tol)
 
   # Adjusted p-value details ---------------------------------------------------
   # Reported adjusted p-values shouldn't exceed 1
