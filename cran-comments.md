@@ -1,3 +1,20 @@
+# Version 0.3.1
+
+- This is the eleventh submission to CRAN.
+- This release fixes the check errors currently shown for the released version
+  (0.3.0) on the r-devel Linux flavors. They come from a unit test of
+  `spending_wt()`, whose result depends on random numbers: R-devel r91014
+  changed how many times `uniroot()` calls its function, which changed the
+  random numbers used in the test. `spending_wt()` has been removed, and three
+  other unit tests that compare results of randomized integration now use
+  tolerances that match the integration error.
+- `graph_generate_weights()` and `graph_calculate_power()` are faster, and
+  `graph_test_closure()` now reports adjusted p-values without rounding.
+
+## R CMD check results
+
+0 errors | 0 warnings | 0 notes
+
 # Version 0.3.0
 
 - This is the tenth submission to CRAN. This is a resubmission: the previous

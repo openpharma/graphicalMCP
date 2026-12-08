@@ -75,7 +75,7 @@
 * Added a warning in `graph_create()` for very small transition weights (Issue #97)
 * Plotting examples, vignettes, and tests are skipped when `igraph` or `gMCP` is not installed
 
-# graphicalMCP (development version)
+# graphicalMCP 0.3.1
 
 * Gave an informative error when a graph has lost or has inconsistent hypothesis names (e.g. after `graph$hypotheses <- c(0.6, 0.4)`), instead of a cryptic downstream failure (Issue #110)
 * `graph_generate_weights()` is faster, by a factor of about 3 for 4 hypotheses and about 30 for 12 or more: all intersection hypotheses that delete the same hypothesis are now calculated at once instead of one at a time. The weighting strategy is unchanged
