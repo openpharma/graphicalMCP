@@ -30,9 +30,11 @@ test_that("repeated_p inverts the boundary correctly", {
     # Skip extreme values
     if (rp_k >= 1 - 1e-6 || rp_k <= 1e-6) next
 
-    # At alpha = rp_k, the boundary at analysis k should equal p_obs[k]
+    # At alpha = rp_k, the boundary at analysis k should equal p_obs[k]. The
+    # integration is random for three or more analyses, which gives a relative
+    # difference of up to about 2e-4 at the third analysis
     b <- graphicalMCP:::gs_boundaries(rp_k, t[1:k], spending_of)
-    expect_equal(p_obs[k], b$bounds_nominal[k], tolerance = 1e-4)
+    expect_equal(p_obs[k], b$bounds_nominal[k], tolerance = 1e-3)
   }
 })
 

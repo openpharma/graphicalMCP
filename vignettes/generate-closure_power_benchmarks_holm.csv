@@ -1,22 +1,22 @@
 "num_hyps","char_expression","median"
-4,"gMCP (C)",0.0238305000000008
-4,"graphicalMCP conventional (R)",7.1016341
-4,"graphicalMCP parent-child (R)",0.133238600000002
-6,"gMCP (C)",0.0250533000000015
-6,"graphicalMCP conventional (R)",12.3999523
-6,"graphicalMCP parent-child (R)",0.1700523
-8,"gMCP (C)",0.0441957999999998
-8,"graphicalMCP conventional (R)",21.4898488
-8,"graphicalMCP parent-child (R)",0.196084400000002
-10,"gMCP (C)",0.0517875500000011
-10,"graphicalMCP conventional (R)",37.5187789
-10,"graphicalMCP parent-child (R)",0.2433665
-12,"gMCP (C)",0.0567057000000002
-12,"graphicalMCP conventional (R)",60.0837836
-12,"graphicalMCP parent-child (R)",0.3502963
-14,"gMCP (C)",0.0733688000000008
-14,"graphicalMCP conventional (R)",97.3078827
-14,"graphicalMCP parent-child (R)",0.927549600000001
-16,"gMCP (C)",0.0826242999999991
-16,"graphicalMCP conventional (R)",142.9901201
-16,"graphicalMCP parent-child (R)",3.0425396
+4,"gMCP (C)",0.00623933970928192
+4,"graphicalMCP conventional (R)",3.57730383332819
+4,"graphicalMCP weighting strategy (R)",0.00817667134106159
+6,"gMCP (C)",0.0118529768660665
+6,"graphicalMCP conventional (R)",6.28893538750708
+6,"graphicalMCP weighting strategy (R)",0.0128389038145542
+8,"gMCP (C)",0.0193434101529419
+8,"graphicalMCP conventional (R)",11.3700682576746
+8,"graphicalMCP weighting strategy (R)",0.0180674707517028
+10,"gMCP (C)",0.0292153293266892
+10,"graphicalMCP conventional (R)",19.9324159258977
+10,"graphicalMCP weighting strategy (R)",0.0232623750343919
+12,"gMCP (C)",0.0415786327794194
+12,"graphicalMCP conventional (R)",33.3350167898461
+12,"graphicalMCP weighting strategy (R)",0.030666277743876
+14,"gMCP (C)",0.0579064120538533
+14,"graphicalMCP conventional (R)",53.7494097333401
+14,"graphicalMCP weighting strategy (R)",0.0441219038330019
+16,"gMCP (C)",0.0759069081395864
+16,"graphicalMCP conventional (R)",83.0136833433062
+16,"graphicalMCP weighting strategy (R)",0.133643190376461

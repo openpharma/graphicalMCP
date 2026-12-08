@@ -80,7 +80,11 @@ test_that("gs_boundaries matches rpact", {
 
     graphicalMCP_b <- graphicalMCP:::gs_boundaries(tc$alpha, tc$t, tc$fn)
 
+    # The integration is random for three or more analyses. For the Pocock
+    # case, this gives a relative difference of up to about 2e-4 in the
+    # boundaries and, as the nominal levels are more sensitive, up to about
+    # 2e-3 in the nominal levels
     expect_equal(graphicalMCP_b$bounds_z, rpact_d$criticalValues, tolerance = 1e-3)
-    expect_equal(graphicalMCP_b$bounds_nominal, rpact_d$stageLevels, tolerance = 1e-3)
+    expect_equal(graphicalMCP_b$bounds_nominal, rpact_d$stageLevels, tolerance = 1e-2)
   }
 })

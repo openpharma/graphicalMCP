@@ -274,13 +274,14 @@ graph_calculate_power <- function(graph,
     weighting_strategy[, seq_len(num_hyps) + num_hyps, drop = FALSE]
 
   if (all(test_types == "bonferroni")) {
-    for (row in seq_len(sim_n)) {
-      simulation_test_results[row, ] <- graph_test_shortcut_fast(
-        p_sim[row, ],
-        alpha,
-        matrix_weights
-      )
-    }
+    # The shortcut procedure is applied to all simulations at once rather than
+    # looping over simulations. The results are the same as applying
+    # `graph_test_shortcut_fast()` to each simulation.
+    simulation_test_results[] <- graph_test_shortcut_vectorized(
+      p_sim,
+      alpha,
+      matrix_weights
+    )
   } else {
     # Calculate Bonferroni adjusted weights ------------------------------------
     groups_bonferroni <- test_groups[test_types == "bonferroni", drop = FALSE]

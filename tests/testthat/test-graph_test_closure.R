@@ -449,3 +449,24 @@ test_that("adjusted p that exceeds alpha by floating point diff is rejected", {
     c(H1 = TRUE, H2 = TRUE, H3 = FALSE, H4 = TRUE, H5 = FALSE, H6 = FALSE)
   )
 })
+
+test_that("adjusted p-values are rounded for decisions but not when reported", {
+  g <- graph_create(c(0.5, 0.5), rbind(c(0, 1), c(1, 0)))
+
+  # Reported adjusted p-values are not rounded, as in `graph_test_shortcut()`
+  p <- c(1 / 3000, 1 / 7)
+  expect_equal(
+    graph_test_closure(g, p)$outputs$adjusted_p,
+    graph_test_shortcut(g, p)$outputs$adjusted_p,
+    tolerance = 1e-12
+  )
+  expect_identical(adjust_p_bonferroni(p, c(0.5, 0.5)), (1 / 3000) / 0.5)
+  expect_identical(adjust_p_simes(p, c(0.5, 0.5)), (1 / 3000) / 0.5)
+  expect_identical(adjust_p_hochberg(p, c(0.5, 0.5)), (1 / 3000) * 2)
+
+  # Decisions use adjusted p-values rounded to 10 decimal places, so that an
+  # adjusted p-value above alpha by a floating point difference is rejected
+  p <- c(0.0125 + 1e-12, 0.5)
+  expect_true(graph_test_closure(g, p, alpha = 0.025)$outputs$rejected[["H1"]])
+  expect_true(graph_test_shortcut(g, p, alpha = 0.025)$outputs$rejected[["H1"]])
+})

@@ -24,27 +24,25 @@ knitr::opts_chunk$set(
 
 ```{r setup, results="hide", message=FALSE, warning=FALSE}
 library(graphicalMCP)
-library(lrstat)
-library(gMCP)
 
 library(ggplot2)
-library(bench)
-library(gt)
 ```
 
 # Motivating example
 
 Consider a simple successive graph with four hypotheses. It has two primary hypotheses $H_1$ and $H_2$ and two secondary hypotheses $H_3$ and $H_4$. Initially, hypothesis weights are split equally between $H_1$ and $H_2$ with 0.5. Hypotheses $H_3$ and $H_4$ receive 0 hypothesis weights because $H_3 (H_4)$ is tested only if $H_1 (H_2)$ is rejected. Thus there is an edge from $H_1 (H_2)$ to $H_3 (H_4)$ with a transition weight of 1. When both $H_1$ and $H_3$ are rejected, their hypothesis weights are propagated to $H_2$; similarly, when both $H_2$ and $H_4$ are rejected, their hypothesis weights are propagated to $H_1$. Thus there is an edge from $H_3 (H_4)$ to $H_2 (H_1)$ with a transition weight of 1. A graphical multiple comparison procedure is illustrated below.
 
-```{r base-graph-1, fig.dim=c(3, 3)}
+```{r base-graph-1}
 ss_graph <- simple_successive_2()
+```
 
+```{r plot-base-graph-1, fig.dim=c(3, 3), eval = requireNamespace("igraph", quietly = TRUE)}
 plot(ss_graph, layout = "grid", vertex.size = 60)
 ```
 
 # Generating the closure
 
-The closure of this multiple comparison procedure is a collection of intersection hypotheses $H_1\cap H_2\cap H_3\cap H_4$, $H_1\cap H_2\cap H_3$, $H_1\cap H_2\cap H_4$, $H_1\cap H_3\cap H_4$, $H_2\cap H_3\cap H_4\ \ldots, H_1, H_2, H_3$, and $H_4$. In other words, these intersection hypotheses consist of intersections based on all non-empty subsets of $\{1, 2, 3, 4\}$, e.g., $\{1, 2, 3\}$, $\{1, 2, 4\}$, $\{1, 3, 4\}$, $\{2, 3, 4\}$, $\ldots$. Thus there are $2^4-1$ intersection hypotheses. An equivalent way to generate all intersection hypotheses is to use a binary representation. For example, the intersection hypothesis $H_1\cap H_2\cap H_3\cap H_4$ corresponds to $(1, 1, 1, 1)$ and $H_1\cap H_2\cap H_3$ corresponds to $(1, 1, 1, 0)$. Then the closure can be indexed by the power set of $\{1, 2, 3, 4\}$ as below. In general, one can use `rev(expand.grid(rep(list(1:0), m)))` to general the closure, where $m$ is the number of hypotheses.
+The closure of this multiple comparison procedure is a collection of intersection hypotheses $H_1\cap H_2\cap H_3\cap H_4$, $H_1\cap H_2\cap H_3$, $H_1\cap H_2\cap H_4$, $H_1\cap H_3\cap H_4$, $H_2\cap H_3\cap H_4\ \ldots, H_1, H_2, H_3$, and $H_4$. In other words, these intersection hypotheses consist of intersections based on all non-empty subsets of $\{1, 2, 3, 4\}$, e.g., $\{1, 2, 3\}$, $\{1, 2, 4\}$, $\{1, 3, 4\}$, $\{2, 3, 4\}$, $\ldots$. Thus there are $2^4-1$ intersection hypotheses. An equivalent way to generate all intersection hypotheses is to use a binary representation. For example, the intersection hypothesis $H_1\cap H_2\cap H_3\cap H_4$ corresponds to $(1, 1, 1, 1)$ and $H_1\cap H_2\cap H_3$ corresponds to $(1, 1, 1, 0)$. Then the closure can be indexed by the power set of $\{1, 2, 3, 4\}$ as below. In general, one can use `rev(expand.grid(rep(list(1:0), m)))` to generate the closure, where $m$ is the number of hypotheses.
 
 ```{r closure-intersections}
 weighting_strategy <- graph_generate_weights(ss_graph)
@@ -69,21 +67,23 @@ The first strategy utilizes the initial graph as the starting point and calculat
 
 This approach tries to avoid the drawback of Approach 1 by saving intermediate graphs. Then it only performs one-step calculation which could save time. In general, an intersection hypothesis has a parent intersection hypothesis, which involves all hypotheses involved in the first intersection and has one extra hypothesis. For example, the second row of `matrix_intersections` is $H_1\cap H_2 \cap H_3$ and its parent intersection is $H_1\cap H_2 \cap H_3\cap H_4$ in the first row; the third row of `matrix_intersections` is $H_1\cap H_2 \cap H_4$ and its parent intersection is $H_1\cap H_2 \cap H_3\cap H_4$ in the first row. Thus we can identify the parent intersection hypothesis for each row in `matrix_intersections` (except row 1) as the row number 1, 1, 2, 1, 2, 3, 4, 1, 2, 3, 4, 5, 6, 7. Given this sequence of parent hypotheses, it is simple to obtain hypothesis weights for an intersection hypothesis based on its parent intersection hypothesis via one-step calculation.
 
-It is of interest to understand this pattern and obtain it efficiently. First, between the bottom half (rows 9 - 15) and top half (rows 1 - 7), each row's parent in the bottom half is the corresponding row in the top half, eight rows up, because the only difference is the flipping of $H_1$ from 1 in the top half to 0 in the bottom half. For example, row 15's parent is in row 15 - 8 = 7. Using this observation, we can determine parent hypotheses for rows from 9 to 15 as 1, 2, 3, 4, 5, 6, 7. A similar pattern can be observed for rows from 5 to 8. Their parent hypotheses are in rows 1, 2, 3, 4, respectively, by flipping $H_2$ from 1 to 0. For rows 3 - 4, their parent hypotheses are in rows 1, 2, respectively, by flipping $H_3$ from 1 to 0. Lastly for row 2, its parent hypothesis is in row 1. The row number of the parent hypothesis can be efficiently generated by running `do.call(c, lapply(2^(seq_len(m) - 1), seq_len))[-2^m, ]`, where $m$ is the number of hypotheses.
+It is of interest to understand this pattern and obtain it efficiently. First, between the bottom half (rows 9 - 15) and top half (rows 1 - 7), each row's parent in the bottom half is the corresponding row in the top half, eight rows up, because the only difference is the flipping of $H_1$ from 1 in the top half to 0 in the bottom half. For example, row 15's parent is in row 15 - 8 = 7. Using this observation, we can determine parent hypotheses for rows from 9 to 15 as 1, 2, 3, 4, 5, 6, 7. A similar pattern can be observed for rows from 5 to 8. Their parent hypotheses are in rows 1, 2, 3, 4, respectively, by flipping $H_2$ from 1 to 0. For rows 3 - 4, their parent hypotheses are in rows 1, 2, respectively, by flipping $H_3$ from 1 to 0. Lastly for row 2, its parent hypothesis is in row 1. The row number of the parent hypothesis can be efficiently generated by running `do.call(c, lapply(2^(seq_len(m) - 1), seq_len))[-(2^m - 1)]`, where $m$ is the number of hypotheses.
+
+This pattern also means that the calculation does not have to be done for one intersection hypothesis at a time. All rows in a block are obtained by removing the same hypothesis from their parents: row 2 by removing $H_4$ from row 1, rows 3 - 4 by removing $H_3$ from rows 1 - 2, rows 5 - 8 by removing $H_2$ from rows 1 - 4, and rows 9 - 15 by removing $H_1$ from rows 1 - 7. The one-step calculation is the same for every row in a block and only the numbers differ. Therefore, hypothesis weights of all graphs can be stored in a matrix and their transition weights in a three-dimensional array, and the one-step calculation can be performed for a whole block at once using array arithmetic. We call this the vectorized parent-child approach. For $m$ hypotheses, there are then only $m$ such calculations, rather than $2^m - 2$ separate ones. In addition, a hypothesis that has been removed in one block is not removed again in later blocks, so the transition weights from this hypothesis to other hypotheses are no longer needed and do not have to be updated or stored. Since later blocks contain more graphs, this further reduces the amount of calculation. The resulting weighting strategy is the same as the one calculated for one intersection hypothesis at a time.
 
 ## Comparing different approaches to calculating weighting strategies
 
-To benchmark against existing approaches to calculating weighting strategies, we compare the following approaches: `gMCP::generateWeights()` [@rohmeyer-2024-gmcp], `lrstat::fwgtmat()` [@lu-2016-graphical], Approach 1 (graphicalMCP simple) and Approach 2 (graphicalMCP parent-child). Random graphs are generated for the numbers of hypotheses of 4, 8, 12, and 16. Computing time (in median log-10 milliseconds) is plotted below. We can see that `gMCP::generateWeights()` is the slowest and `lrstat::fwgtmat()` is the fastest. Approach 2 (graphicalMCP parent-child) is faster than Approach 1 (graphicalMCP simple). Note that `lrstat::fwgtmat()` implements the calculation using C++, which is known to be faster than R. But it is less stable than other approaches, e.g., giving errors more often than others. Given that the computing time of R-based approaches is acceptable, adding Rcpp dependency is not considered in `graphicalMCP`. For these considerations, we implement Approach 2 in `graphicalMCP::graph_generate_weights()`.
+To benchmark against existing approaches to calculating weighting strategies, we compare the following approaches: `gMCP::generateWeights()` [@rohmeyer-2024-gmcp], `lrstat::fwgtmat()` [@lu-2016-graphical], Approach 1 (graphicalMCP simple) and Approach 2. Approach 2 is run in two ways: calculating one intersection hypothesis at a time (graphicalMCP parent-child), and the vectorized parent-child approach described above, which calculates a whole block of intersection hypotheses at once (graphicalMCP parent-child (vectorized)) and is how `graphicalMCP::graph_generate_weights()` is implemented. Graphs for the Holm procedure are used for the numbers of hypotheses of 4, 6, 8, 10, 12, 14, 16, 18, and 20, except that `gMCP::generateWeights()` is not run for more than 16 hypotheses because of its long computing time. Computing time (in median log-10 milliseconds) is plotted below. We can see that `gMCP::generateWeights()` is the slowest, followed by Approach 1 (graphicalMCP simple). Approach 2 calculated one intersection hypothesis at a time is faster than Approach 1 by a factor of about 4 for 4 hypotheses, increasing to a factor of about 16 for 20 hypotheses. The vectorized parent-child approach is faster than calculating one intersection hypothesis at a time by a factor of about 3 for 4 hypotheses and by a factor of 25 to 40 for 10 or more hypotheses. Compared to Approach 1, it is faster by a factor of 10 for 4 hypotheses and by a factor of several hundred (between about 270 and 560) for 12 or more hypotheses. `lrstat::fwgtmat()` is faster than Approach 2 calculated one intersection hypothesis at a time for all numbers of hypotheses. Compared to the vectorized parent-child approach, `lrstat::fwgtmat()` is the fastest for up to 10 hypotheses, where it is faster by at most a quarter of a millisecond, and the vectorized parent-child approach is the fastest for 12 or more hypotheses. For example, for 20 hypotheses, Approach 2 takes about 1 second when vectorized and about 34 seconds when calculated one intersection hypothesis at a time, compared to about 8 seconds for `lrstat::fwgtmat()` and about 9 minutes for Approach 1. Note that `lrstat::fwgtmat()` implements the calculation using C++, which is known to be faster than R. Given that the vectorized parent-child approach takes at most a quarter of a millisecond longer than the C++ implementation and is faster for larger graphs, adding Rcpp dependency is not considered in `graphicalMCP`. For these considerations, we implement the vectorized parent-child approach in `graphicalMCP::graph_generate_weights()`. The benchmark was run with R 4.4.3, `gMCP` 0.8-17, and `lrstat` 0.3.4.
 
 ```{r plot-gw-benchmarks, fig.dim=c(8, 5), eval=TRUE}
 benchmarks <- read.csv(here::here("vignettes/generate-closure_gw_benchmarks.csv"))
-benchmarks <- subset(benchmarks, char_expression != "graphicalMCP recursive")
 
 benchmarks$char_expression <- factor(benchmarks$char_expression,
   levels = c(
     "gMCP",
     "graphicalMCP simple",
     "graphicalMCP parent-child",
+    "graphicalMCP parent-child (vectorized)",
     "lrstat"
   )
 )
@@ -102,8 +102,11 @@ benchmarks_plot_standard <-
     color = "Approach"
   ) +
   scale_y_log10(
-    breaks = c(0, 0.1, 1, 10, 100, 1000, 100000),
-    labels = c("0", "0.1", "1", "10", "100", "1,000", "100,000")
+    breaks = c(0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, 100000, 1000000),
+    labels = c(
+      "0.001", "0.01", "0.1", "1", "10", "100", "1,000", "10,000", "100,000",
+      "1,000,000"
+    )
   ) +
   labs(subtitle = "Log10(median runtime) in milliseconds")
 
@@ -126,7 +129,7 @@ Note that the same step to update the graph may repeat in many replications, whi
 
 ## Power simulations using parent-child relationships
 
-The key to allow this approach is to efficiently identify the row of the weighting strategy, given which hypotheses are rejected. Remembering the pattern we found for Approach 2, the bottom half (rows 9 - 15) of `matrix_intersections` is the same as the top half (rows 1 - 7), except flipping $H_1$ from 1 to 0. This means that if $H_1$ has not been rejected (1 for $H_1$ in `matrix_intersections`), the row number of that index should be in the top half. For example, assume that $H_2$ and $H_4$ have been rejected and the index in `matrix_intersections` should be $(1, 0, 1, 0)$. Since $H_1$ is 1, the corresponding row should be in the top half (rows 1- 7). But $H_2$ is 0 and thus the corresponding row should be in the bottom half within the top half (rows 5 - 7). Since $H_3$ is 1 and thus the corresponding row should be in the top half (rows 5 - 6). But $H_4$ is 0 and thus the corresponding row should be 6. A useful way to calculate the row number for an index of XXXX is `2^m - sum(XXXX * 2^(m:1 - 1))`. For example for XXXX=1010, its row number should be `(1 - 1) * 8 + (1 - 0) * 4 + (1 - 1) * 2 + (1 - 0) * 1 + 1 = 16 - 10 = 6`.               
+The key to allow this approach is to efficiently identify the row of the weighting strategy, given which hypotheses are rejected. Remembering the pattern we found for Approach 2, the bottom half (rows 9 - 15) of `matrix_intersections` is the same as the top half (rows 1 - 7), except flipping $H_1$ from 1 to 0. This means that if $H_1$ has not been rejected (1 for $H_1$ in `matrix_intersections`), the row number of that index should be in the top half. For example, assume that $H_2$ and $H_4$ have been rejected and the index in `matrix_intersections` should be $(1, 0, 1, 0)$. Since $H_1$ is 1, the corresponding row should be in the top half (rows 1 - 8). But $H_2$ is 0 and thus the corresponding row should be in the bottom half within the top half (rows 5 - 8). Since $H_3$ is 1 and thus the corresponding row should be in the top half (rows 5 - 6). But $H_4$ is 0 and thus the corresponding row should be 6. A useful way to calculate the row number for an index of XXXX is `2^m - sum(XXXX * 2^(m:1 - 1))`. For example for XXXX=1010, its row number should be `(1 - 1) * 8 + (1 - 0) * 4 + (1 - 1) * 2 + (1 - 0) * 1 + 1 = 16 - 10 = 6`.               
 
 With the above way of efficiently identifying rows of `weighting_strategy`, power simulations could be implemented as follows:
 
@@ -137,11 +140,11 @@ With the above way of efficiently identifying rows of `weighting_strategy`, powe
     + Remove the rejected hypothesis and identify the row of the weighting strategy
     + Repeat until no more hypotheses can be rejected
 
-The small modification in Step 3b makes this approach much faster than the conventional approach for power simulations.
+The small modification in Step 3b makes this approach much faster than the conventional approach for power simulations. For Bonferroni tests, `graphicalMCP::graph_calculate_power()` further runs Step 3 for all simulations at once, rather than for one simulation at a time. In each round, the row of the weighting strategy is identified for every simulation, hypotheses are rejected, and only simulations with a new rejection continue to the next round.
 
 ## Comparing different approaches to power simulations
 
-To benchmark against existing approaches to calculating weighting strategies, we compare the following approaches: `gMCP::calcPower()`, Approach 1 (graphicalMCP conventional), and Approach 2 (graphicalMCP parent-child). Both Holm and fixed sequence procedures are considered with the numbers of hypotheses of 4, 8, 12, and 16. Computing time (in median log-10 seconds) is plotted below. We can see that `gMCP::calcPower()` is the fastest and Approach 1 (graphicalMCP conventional) is the lowest. Note that `gMCP::calcPower()` implements the simulation using C, which is known to be faster than R but is not easy to extend to other situations. Given that the computing time of Approach 2 (graphicalMCP parent-child) is acceptable, we implement it in `graphicalMCP::graph_calculate_power()`.
+To benchmark against existing approaches to power simulations, we compare the following approaches: `gMCP::calcPower()`, the conventional approach (graphicalMCP conventional), and the approach using the weighting strategy and parent-child relationships (graphicalMCP weighting strategy), which is implemented in `graphicalMCP::graph_calculate_power()`. Both Holm and fixed sequence procedures are considered with the numbers of hypotheses of 4, 6, 8, 10, 12, 14, and 16. Every approach runs $2^{14} = 16,384$ simulations, in which every hypothesis has a marginal power of 90% at the one-sided significance level of 0.025. Computing time (in median log-10 seconds) is plotted below. We can see that the conventional approach is the slowest. It takes about 3.5 seconds for 4 hypotheses and more than 80 seconds for 16 hypotheses, which is slower than the approach using the weighting strategy by a factor between about 360 and 1,200. `gMCP::calcPower()` and the approach using the weighting strategy have similar computing time, and both take less than 0.2 seconds for all numbers of hypotheses. For the Holm procedure, the approach using the weighting strategy is faster than `gMCP::calcPower()` for 8 to 14 hypotheses, by up to about 35%, and `gMCP::calcPower()` is faster for 4, 6, and 16 hypotheses. For the fixed sequence procedure, `gMCP::calcPower()` is faster for all numbers of hypotheses, by a factor of about 1.3 to 1.7 for up to 14 hypotheses and by a factor of about 3 for 16 hypotheses. For 16 hypotheses, the computing time of the approach using the weighting strategy increases more, because the weighting strategy with $2^{16} - 1$ rows takes longer to generate and to use. Note that `gMCP::calcPower()` implements the simulation using C, which is known to be faster than R but is not easy to extend to other situations. Given that the computing time of the approach using the weighting strategy is similar to that of the C implementation, we implement it in `graphicalMCP::graph_calculate_power()`. The benchmark was run with R 4.4.3 and `gMCP` 0.8-17.
 
 ```{r plot-power-benchmarks, fig.dim=c(8, 5), eval=TRUE}
 benchmarks_holm <-
@@ -156,7 +159,7 @@ benchmarks$char_expression <- factor(benchmarks$char_expression,
   levels = c(
     "gMCP (C)",
     "graphicalMCP conventional (R)",
-    "graphicalMCP parent-child (R)"
+    "graphicalMCP weighting strategy (R)"
   )
 )
 benchmarks$Procedure <- factor(benchmarks$Procedure,
@@ -180,16 +183,20 @@ benchmarks_plot_standard <-
     color = "Approach"
   ) +
   scale_y_log10(
-    breaks = c(0, 0.1, 0.3, 1, 3, 9, 27, 81, 243),
-    labels = c("0", "0.1", "0.3", "1", "3", "9", "27", "81", "243")
+    breaks = c(0.001, 0.01, 0.1, 1, 10, 100),
+    labels = c("0.001", "0.01", "0.1", "1", "10", "100")
   ) +
-  labs(subtitle = "Log10(median runtime) in seconds 2^14=16,384 simulations")
+  labs(subtitle = "Log10(median runtime) in seconds for 2^14 = 16,384 simulations")
 benchmarks_plot_standard
 ```
 
 # Reference
 
 ```{r gw-benchmarks-functions, include = FALSE, eval = FALSE}
+library(lrstat)
+library(gMCP)
+library(bench)
+
 ggw_simple <- function(graph) {
   num_hyps <- length(graph$hypotheses)
 
@@ -207,7 +214,77 @@ ggw_simple <- function(graph) {
   cbind(matrix_intersections, do.call(rbind, matrix_weights))
 }
 
-vec_num_hyps <- 2:8 * 2
+# Approach 2 with the one-step calculation done for one intersection
+# hypothesis at a time. This is how `graph_generate_weights()` was
+# implemented before the calculation was vectorized
+ggw_parent_child <- function(graph) {
+  hyp_names <- names(graph$hypotheses)
+  num_hyps <- length(graph$hypotheses)
+
+  parents <- do.call(c, lapply(2^(seq_len(num_hyps) - 1), seq_len))
+  parents <- parents[-(2^num_hyps - 1)]
+
+  delete <- rep(rev(seq_len(num_hyps)), 2^(seq_len(num_hyps) - 1))
+  delete <- delete[-(2^num_hyps - 1)]
+
+  graphs <- vector("list", length(parents))
+  graphs[[1]] <- graph
+
+  matrix_weights <- matrix(nrow = 2^num_hyps - 1, ncol = num_hyps)
+  dimnames(matrix_weights) <- list(seq_len(2^num_hyps - 1), hyp_names)
+  matrix_weights[1, ] <- graph$hypotheses
+
+  for (i in seq_along(parents)) {
+    parent <- graphs[[parents[[i]]]]
+    del_index <- which(hyp_names[[delete[[i]]]] == names(parent$hypotheses))
+
+    init_hypotheses <- parent$hypotheses
+    init_transitions <- parent$transitions
+
+    hypotheses <- parent$hypotheses
+    transitions <- parent$transitions
+
+    hyp_nums <- seq_along(hypotheses)[-del_index]
+
+    for (hyp_num in hyp_nums) {
+      hypotheses[[hyp_num]] <-
+        init_hypotheses[[hyp_num]] +
+        init_hypotheses[[del_index]] * init_transitions[[del_index, hyp_num]]
+
+      denominator <- 1 - init_transitions[[hyp_num, del_index]] *
+        init_transitions[[del_index, hyp_num]]
+
+      for (end_num in hyp_nums) {
+        if (hyp_num == end_num || denominator <= 0) {
+          transitions[[hyp_num, end_num]] <- 0
+        } else {
+          transitions[[hyp_num, end_num]] <-
+            (init_transitions[[hyp_num, end_num]] +
+              init_transitions[[hyp_num, del_index]] *
+                init_transitions[[del_index, end_num]]) / denominator
+        }
+      }
+    }
+
+    graphs[[i + 1]] <- structure(
+      list(
+        hypotheses = hypotheses[-del_index],
+        transitions =
+          as.matrix(transitions[-del_index, -del_index, drop = FALSE])
+      ),
+      class = "initial_graph"
+    )
+
+    matrix_weights[i + 1, ] <- hypotheses[-del_index][hyp_names]
+  }
+
+  matrix_intersections <- !is.na(matrix_weights)
+  matrix_weights[is.na(matrix_weights)] <- 0
+
+  cbind(matrix_intersections, matrix_weights)
+}
+
+vec_num_hyps <- 2:10 * 2
 
 benchmark_list <- lapply(
   vec_num_hyps,
@@ -221,28 +298,40 @@ benchmark_list <- lapply(
 
     # lrstat sometimes errors, even when hypotheses seem to sum to 1. This
     # fixes some of those cases
-    graph$hypotheses <- c(
-      graph$hypotheses[seq_len(num_hyps - 1)],
+    graph$hypotheses[[num_hyps]] <-
       1 - sum(graph$hypotheses[seq_len(num_hyps - 1)])
+
+    # gMCP is not timed for more than 16 hypotheses because of its long run
+    # time
+    gmcp_runs <- num_hyps <= 16
+
+    # lrstat errors with some graphs for unknown reasons. Check once whether
+    # it runs, so that it is only timed and reported when it does
+    lrstat_runs <- !inherits(
+      try(fwgtmat(graph$hypotheses, graph$transitions), silent = TRUE),
+      "try-error"
     )
 
     benchmark <- mark(
-      gMCP = generateWeights(graph$transitions, graph$hypotheses),
-      `graphicalMCP simple` = ggw_simple(graph),
-      `graphicalMCP parent-child` = graph_generate_weights(graph),
-      # lrstat still errors with graphs occasionally for unknown reasons
-      lrstat = if (!num_hyps %in% c(10, 14)) {
-        fwgtmat(graph$hypotheses, graph$transitions)
+      gMCP = if (gmcp_runs) {
+        generateWeights(graph$transitions, graph$hypotheses)
       },
+      `graphicalMCP simple` = ggw_simple(graph),
+      `graphicalMCP parent-child` = ggw_parent_child(graph),
+      `graphicalMCP parent-child (vectorized)` = graph_generate_weights(graph),
+      lrstat = if (lrstat_runs) fwgtmat(graph$hypotheses, graph$transitions),
       check = FALSE,
       memory = FALSE,
       time_unit = "ms",
       min_iterations = 5
     )[, 1:5]
 
-    # Remove rows for lrstat that weren't actually run
-    benchmark <- benchmark[benchmark$median > 0.005, ]
     benchmark$char_expression <- as.character(benchmark$expression)
+    # Remove rows for approaches that weren't actually run
+    benchmark <- benchmark[
+      (gmcp_runs | benchmark$char_expression != "gMCP") &
+        (lrstat_runs | benchmark$char_expression != "lrstat"),
+    ]
     benchmark <- benchmark[, c("char_expression", "median")]
 
     cbind(data.frame(num_hyps = num_hyps), benchmark)
@@ -256,8 +345,8 @@ benchmarks$char_expression <- ordered(
   c(
     "gMCP",
     "graphicalMCP simple",
-    "graphicalMCP recursive",
     "graphicalMCP parent-child",
+    "graphicalMCP parent-child (vectorized)",
     "lrstat"
   )
 )
@@ -284,6 +373,7 @@ gcp_conventional <- function(
 
   graphicalMCP:::power_input_val(
     graph,
+    alpha,
     sim_n,
     power_marginal,
     sim_corr,
@@ -395,6 +485,9 @@ gcp_conventional <- function(
 ```
 
 ```{r power-benchmarks-holm, include = FALSE, eval = FALSE}
+library(gMCP)
+library(bench)
+
 vec_num_hyps <- 2:8 * 2
 
 benchmark_list <- lapply(
@@ -406,13 +499,29 @@ benchmark_list <- lapply(
 
     graph <- graph_create(rep(1 / num_hyps, num_hyps), transitions)
 
+    # `gMCP::calcPower()` errors when transition weights from a hypothesis sum
+    # to more than 1, which happens for some numbers of hypotheses because of
+    # floating point error. Setting the last transition weight in each row to 1
+    # minus the sum of the others fixes this
+    for (i in seq_len(num_hyps)) {
+      last <- if (i == num_hyps) num_hyps - 1 else num_hyps
+      graph$transitions[i, last] <- 1 - sum(graph$transitions[i, -last])
+    }
+
     corr <- diag(num_hyps)
+
+    # `gMCP::calcPower()` takes the means of the test statistics rather than
+    # the marginal power. These means give a marginal power of 0.9 at the
+    # one-sided significance level of 0.025, so that all approaches simulate
+    # the same scenario
+    mean_gmcp <- rep(stats::qnorm(1 - 0.025) - stats::qnorm(1 - 0.9), num_hyps)
 
     benchmark <- mark(
       `gMCP (C)` = gMCP::calcPower(
         graph$hypotheses,
         0.025,
         graph$transitions,
+        mean = mean_gmcp,
         n.sim = 2^14,
         corr.sim = corr
       ),
@@ -423,7 +532,7 @@ benchmark_list <- lapply(
           power_marginal = rep(.9, num_hyps),
           sim_n = 2^14
         ),
-      `graphicalMCP parent-child (R)` =
+      `graphicalMCP weighting strategy (R)` =
         graph_calculate_power(
           graph,
           0.025,
@@ -451,7 +560,7 @@ benchmarks$char_expression <- ordered(
   c(
     "gMCP (C)",
     "graphicalMCP conventional (R)",
-    "graphicalMCP parent-child (R)"
+    "graphicalMCP weighting strategy (R)"
   )
 )
 
@@ -463,6 +572,9 @@ write.csv(
 ```
 
 ```{r power-benchmarks-fixed-sequence, include = FALSE, eval = FALSE}
+library(gMCP)
+library(bench)
+
 vec_num_hyps <- 2:8 * 2
 
 benchmark_list <- lapply(
@@ -473,11 +585,18 @@ benchmark_list <- lapply(
 
     corr <- diag(num_hyps)
 
+    # `gMCP::calcPower()` takes the means of the test statistics rather than
+    # the marginal power. These means give a marginal power of 0.9 at the
+    # one-sided significance level of 0.025, so that all approaches simulate
+    # the same scenario
+    mean_gmcp <- rep(stats::qnorm(1 - 0.025) - stats::qnorm(1 - 0.9), num_hyps)
+
     benchmark <- mark(
       `gMCP (C)` = gMCP::calcPower(
         graph$hypotheses,
         0.025,
         graph$transitions,
+        mean = mean_gmcp,
         n.sim = 2^14,
         corr.sim = corr
       ),
@@ -488,7 +607,7 @@ benchmark_list <- lapply(
           power_marginal = rep(.9, num_hyps),
           sim_n = 2^14
         ),
-      `graphicalMCP parent-child (R)` =
+      `graphicalMCP weighting strategy (R)` =
         graph_calculate_power(
           graph,
           0.025,
@@ -516,7 +635,7 @@ benchmarks$char_expression <- ordered(
   c(
     "gMCP (C)",
     "graphicalMCP conventional (R)",
-    "graphicalMCP parent-child (R)"
+    "graphicalMCP weighting strategy (R)"
   )
 )
 

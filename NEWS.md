@@ -75,8 +75,14 @@
 * Added a warning in `graph_create()` for very small transition weights (Issue #97)
 * Plotting examples, vignettes, and tests are skipped when `igraph` or `gMCP` is not installed
 
-# graphicalMCP (development version)
+# graphicalMCP 0.3.1
 
 * Gave an informative error when a graph has lost or has inconsistent hypothesis names (e.g. after `graph$hypotheses <- c(0.6, 0.4)`), instead of a cryptic downstream failure (Issue #110)
+* `graph_generate_weights()` is faster, by a factor of about 3 for 4 hypotheses and about 30 for 12 or more: all intersection hypotheses that delete the same hypothesis are now calculated at once instead of one at a time. The weighting strategy is unchanged
+* The testing and power functions no longer generate the weighting strategy during input validation unless there are Hochberg groups, which need it to check for uniform weights. Graphs with a single hypothesis can now be tested without warnings or errors
+* Updated the vignette on generating the closure and the weighting strategy: it describes how `graph_generate_weights()` calculates blocks of intersection hypotheses at once, its benchmark of approaches to calculating weighting strategies is regenerated and extended to 20 hypotheses, and its benchmark of approaches to power simulations is regenerated with all approaches simulating the same scenario. The vignette no longer needs `lrstat`, `gMCP`, `bench`, or `gt` to build, and its graph plot is skipped when `igraph` is not installed
 * Fixed `graph_calculate_power()` for boundary marginal power values of 0 or 1: Bonferroni testing no longer hangs, and Hochberg testing no longer over-rejects, when a simulated p-value is exactly 0 or 1 (Issue #47)
 * `graph_calculate_power()` now requires `alpha` to be strictly between 0 and 1, since marginal power is undefined at `alpha` of 0 or 1 (previously these produced an error or silently wrong power) (Issue #47)
+* `graph_calculate_power()` is faster for Bonferroni tests: the shortcut procedure is now applied to all simulations at once instead of one simulation at a time. Results are unchanged, including under a given seed
+* Removed `spending_wt()` (breaking change). It is not an alpha spending function in the usual sense: the alpha spent at an analysis depends on the information fractions of all analyses, including the final one, so it cannot be used at an interim analysis on its own. Its result was also random for three or more analyses, which made a test fail on R-devel after a change in `stats::uniroot()`. Use `spending_of()`, `spending_pocock()`, or `spending_hsd()` instead; any function of `alpha` and `info_frac` can still be passed as `spending_fn`
+* `graph_test_closure()` now reports adjusted p-values without rounding, as `graph_test_shortcut()` does. Rounding to 10 decimal places is applied only when adjusted p-values are compared with `alpha`, so rejection decisions are unchanged and reported adjusted p-values change by at most 5e-11. Accordingly, `adjust_p_bonferroni()`, `adjust_p_parametric()`, `adjust_p_simes()`, and `adjust_p_hochberg()` no longer round their results

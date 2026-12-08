@@ -239,3 +239,23 @@ test_that("alpha of exactly 0 or 1 is rejected in power calculations (#47)", {
     graph_calculate_power(holm, alpha = 0.025, power_marginal = c(1, 0), sim_n = 1)
   )
 })
+
+test_that("Bonferroni power uses the same results as per-simulation testing", {
+  rando <- random_graph(6)
+  power <- graph_calculate_power(
+    rando,
+    sim_n = 500,
+    power_marginal = runif(6, 0.3, 0.9),
+    verbose = TRUE
+  )
+
+  gw_weights <- graph_generate_weights(rando)[, 6 + seq_len(6)]
+  per_simulation <- power$details$test_results
+  for (row in seq_len(500)) {
+    per_simulation[row, ] <-
+      graph_test_shortcut_fast(power$details$p_sim[row, ], 0.025, gw_weights)
+  }
+
+  expect_identical(power$details$test_results, per_simulation)
+  expect_equal(power$power$power_local, colMeans(per_simulation))
+})

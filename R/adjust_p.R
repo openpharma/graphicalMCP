@@ -73,7 +73,7 @@ adjust_p_bonferroni <- function(p, hypotheses) {
   # and weights by keeping only indices where `!(p == 0 & weights == 0)`.
   # Considering that p-values are validated in the test function, this should be
   # safe
-  round(min(p / hypotheses, na.rm = TRUE), 10)
+  min(p / hypotheses, na.rm = TRUE)
 }
 
 #' @rdname adjust_p
@@ -115,10 +115,7 @@ adjust_p_parametric <- function(p,
     )[[1]]
   )
 
-  # Occasionally off by floating point differences, so round at some high detail
-  # This level of detail should always remove floating point differences
-  # appropriately, as they're typically 10^(<=-15). Conversely, this
-  round(1 / sum(hypotheses) * prob_less_than_z, 10)
+  1 / sum(hypotheses) * prob_less_than_z
 }
 
 #' @rdname adjust_p
@@ -159,7 +156,7 @@ adjust_p_simes <- function(p, hypotheses) {
     )
   }
 
-  round(adjusted_p, 10)
+  adjusted_p
 }
 
 #' @rdname adjust_p
@@ -200,5 +197,5 @@ adjust_p_hochberg <- function(p, hypotheses) {
     )
   }
 
-  round(adjusted_p, 10)
+  adjusted_p
 }
