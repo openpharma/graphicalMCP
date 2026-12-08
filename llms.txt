@@ -190,9 +190,6 @@ is.
   [`spending_linear()`](https://openpharma.github.io/graphicalMCP/reference/spending_functions.md)
   : Alpha spending functions for group sequential designs
 
-- [`spending_wt()`](https://openpharma.github.io/graphicalMCP/reference/spending_wt.md)
-  : Wang-Tsiatis spending function
-
 - [`spending_with_time()`](https://openpharma.github.io/graphicalMCP/reference/spending_with_time.md)
   : Create a spending function with a custom spending time
 

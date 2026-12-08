@@ -8,12 +8,21 @@ but are optimized for efficiently calculating power. For example,
 generating weights and calculating adjusted weights can be done only
 once. Vectorization has been applied where possible.
 
+`graph_test_closure_fast()` and `graph_test_shortcut_fast()` test a
+single set of p-values. `graph_test_shortcut_vectorized()` performs the
+same procedure as `graph_test_shortcut_fast()` for many sets of p-values
+at once, such as all simulations of a power calculation, and gives the
+same results as applying `graph_test_shortcut_fast()` to each row of
+`p_sim`.
+
 ## Usage
 
 ``` r
 graph_test_closure_fast(p, alpha, adjusted_weights, matrix_intersections)
 
 graph_test_shortcut_fast(p, alpha, adjusted_weights)
+
+graph_test_shortcut_vectorized(p_sim, alpha, adjusted_weights)
 ```
 
 ## Arguments
@@ -45,10 +54,19 @@ graph_test_shortcut_fast(p, alpha, adjusted_weights)
   [`graph_generate_weights()`](https://openpharma.github.io/graphicalMCP/reference/graph_generate_weights.md)
   output.
 
+- p_sim:
+
+  A numeric matrix of one-sided p-values (unadjusted, raw), whose values
+  should be between 0 & 1, with one row per set of p-values (e.g., per
+  simulation) and one column per hypothesis in `graph`.
+
 ## Value
 
 A logical or integer vector indicating whether each hypothesis can be
-rejected or not.
+rejected or not. For `graph_test_shortcut_vectorized()`, a logical
+matrix with the same dimensions as `p_sim`, indicating whether each
+hypothesis (column) can be rejected or not for each set of p-values
+(row).
 
 ## See also
 

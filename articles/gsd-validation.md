@@ -11,7 +11,6 @@ graphicalMCP against two established R packages: **gsDesign** (Anderson,
 3.  Correlation matrix against the analytical formula
 4.  Repeated p-values against rpact
 5.  Sequential p-values against gsDesign
-6.  Wang-Tsiatis boundaries against rpact
 
 For all comparisons, we expect agreement to within numerical tolerance
 (typically $`< 10^{-6}`$).
@@ -705,126 +704,6 @@ cat(sprintf(
 #> graphicalMCP sequential_p (final): 0.010554
 ```
 
-## 6. Wang-Tsiatis Boundaries
-
-The
-[`spending_wt()`](https://openpharma.github.io/graphicalMCP/reference/spending_wt.md)
-function computes the implied cumulative spending from the Wang-Tsiatis
-family of group sequential boundaries, parameterized by $`\Delta`$:
-$`c_k = C \cdot t_k^{\Delta - 0.5}`$. Special cases are $`\Delta = 0`$
-(O’Brien-Fleming) and $`\Delta = 0.5`$ (Pocock). We validate against
-rpact’s
-[`getDesignGroupSequential()`](https://docs.rpact.org/reference/getDesignGroupSequential.html)
-with `typeOfDesign = "WT"`.
-
-### Comparison with rpact
-
-``` r
-
-alpha <- 0.025
-info_frac <- c(1/3, 2/3, 1)
-
-wt_comparison <- data.frame()
-
-for (delta in c(0, 0.1, 0.25, 0.4, 0.5)) {
-  # graphicalMCP: compute boundaries via spending_wt
-  b_graphicalMCP <- gs_boundaries(
-    alpha, info_frac,
-    function(a, t) spending_wt(a, t, delta = delta)
-  )
-
-  # rpact: Wang-Tsiatis boundaries
-  rpact_type <- if (delta == 0) {
-    "OF"
-  } else if (delta == 0.5) {
-    "P"
-  } else {
-    "WT"
-  }
-  rpact_args <- list(
-    sided = 1, alpha = alpha,
-    informationRates = info_frac,
-    typeOfDesign = rpact_type
-  )
-  if (rpact_type == "WT") rpact_args$deltaWT <- delta
-  rpact_gsd <- do.call(getDesignGroupSequential, rpact_args)
-
-  max_diff <- max(abs(b_graphicalMCP$bounds_z - rpact_gsd$criticalValues))
-
-  wt_comparison <- rbind(wt_comparison, data.frame(
-    Delta = delta,
-    Type = ifelse(delta == 0, "O'Brien-Fleming",
-           ifelse(delta == 0.5, "Pocock",
-                  paste0("WT (", delta, ")"))),
-    Z1_graphicalMCP = b_graphicalMCP$bounds_z[1],
-    Z1_rpact = rpact_gsd$criticalValues[1],
-    Z2_graphicalMCP = b_graphicalMCP$bounds_z[2],
-    Z2_rpact = rpact_gsd$criticalValues[2],
-    Z3_graphicalMCP = b_graphicalMCP$bounds_z[3],
-    Z3_rpact = rpact_gsd$criticalValues[3],
-    Max.Diff = max_diff,
-    check.names = FALSE
-  ))
-}
-
-knitr::kable(wt_comparison, digits = 6, row.names = FALSE,
-             caption = paste("Wang-Tsiatis Z-scale boundaries:",
-                             "graphicalMCP vs rpact (alpha = 0.025)"))
-```
-
-| Delta | Type | Z1_graphicalMCP | Z1_rpact | Z2_graphicalMCP | Z2_rpact | Z3_graphicalMCP | Z3_rpact | Max.Diff |
-|---:|:---|---:|---:|---:|---:|---:|---:|---:|
-| 0.00 | O’Brien-Fleming | 3.471043 | 3.471091 | 2.454398 | 2.454432 | 2.003718 | 2.004036 | 0.000318 |
-| 0.10 | WT (0.1) | 3.144087 | 3.144191 | 2.382772 | 2.382851 | 2.025795 | 2.026098 | 0.000303 |
-| 0.25 | WT (0.25) | 2.741052 | 2.741137 | 2.304940 | 2.305012 | 2.082924 | 2.082813 | 0.000111 |
-| 0.40 | WT (0.4) | 2.439478 | 2.439505 | 2.276113 | 2.276139 | 2.186237 | 2.185695 | 0.000542 |
-| 0.50 | Pocock | 2.289502 | 2.289478 | 2.289502 | 2.289478 | 2.289834 | 2.289478 | 0.000356 |
-
-Wang-Tsiatis Z-scale boundaries: graphicalMCP vs rpact (alpha = 0.025)
-{.table style="width:100%;"}
-
-### Verification of boundary shape
-
-The Wang-Tsiatis boundaries satisfy $`c_k \cdot t_k^{0.5 - \Delta} = C`$
-(constant across analyses). We verify this property:
-
-``` r
-
-shape_check <- data.frame()
-
-for (delta in c(0, 0.25, 0.5)) {
-  b <- gs_boundaries(
-    alpha, info_frac,
-    function(a, t) spending_wt(a, t, delta = delta)
-  )
-  C_values <- b$bounds_z * info_frac^(0.5 - delta)
-
-  shape_check <- rbind(shape_check, data.frame(
-    Delta = delta,
-    C1 = C_values[1],
-    C2 = C_values[2],
-    C3 = C_values[3],
-    Max.Variation = max(C_values) - min(C_values)
-  ))
-}
-
-knitr::kable(shape_check, digits = 6, row.names = FALSE,
-             caption = paste("Verification that C = Z * t^(0.5 - delta)",
-                             "is constant across analyses"))
-```
-
-| Delta |       C1 |       C2 |       C3 | Max.Variation |
-|------:|---------:|---------:|---------:|--------------:|
-|  0.00 | 2.003853 | 2.003853 | 2.004116 |      0.000263 |
-|  0.25 | 2.082894 | 2.082894 | 2.083560 |      0.000666 |
-|  0.50 | 2.289484 | 2.289484 | 2.289460 |      0.000024 |
-
-Verification that C = Z \* t^(0.5 - delta) is constant across analyses
-{.table}
-
-The constant $`C`$ varies by less than $`10^{-3}`$ across analyses,
-confirming the Wang-Tsiatis boundary shape.
-
 ## Summary
 
 ``` r
@@ -836,8 +715,7 @@ summary_table <- data.frame(
     "gs_corr",
     "repeated_p",
     "sequential_p",
-    "sequential_p == cummin(repeated_p)",
-    "spending_wt (Wang-Tsiatis)"
+    "sequential_p == cummin(repeated_p)"
   ),
   `Compared Against` = c(
     "gsDesign (sfLDOF, sfLDPocock, sfHSD, sfLinear), rpact (alphaSpent)",
@@ -845,8 +723,7 @@ summary_table <- data.frame(
     "Analytical formula",
     "Boundary inversion: gsDesign + rpact boundaries",
     "gsDesign (sequentialPValue)",
-    "Internal consistency",
-    "rpact (getDesignGroupSequential with typeOfDesign OF/P/WT)"
+    "Internal consistency"
   ),
   check.names = FALSE
 )
@@ -861,7 +738,6 @@ knitr::kable(summary_table, caption = "Summary of validation comparisons")
 | repeated_p | Boundary inversion: gsDesign + rpact boundaries |
 | sequential_p | gsDesign (sequentialPValue) |
 | sequential_p == cummin(repeated_p) | Internal consistency |
-| spending_wt (Wang-Tsiatis) | rpact (getDesignGroupSequential with typeOfDesign OF/P/WT) |
 
 Summary of validation comparisons {.table}
 
@@ -873,10 +749,6 @@ boundary at the returned alpha equals the observed p-value (using both
 graphicalMCP and rpact boundaries). Sequential p-values match gsDesign,
 and the internal relationship
 $`\text{sequential\_p} = \text{cummin}(\text{repeated\_p})`$ holds.
-Wang-Tsiatis boundaries from
-[`spending_wt()`](https://openpharma.github.io/graphicalMCP/reference/spending_wt.md)
-match rpact across all delta values, including the special cases of
-O’Brien-Fleming ($`\Delta = 0`$) and Pocock ($`\Delta = 0.5`$).
 
 ## References
 

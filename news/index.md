@@ -96,8 +96,7 @@ CRAN release: 2026-08-27
   [`spending_pocock()`](https://openpharma.github.io/graphicalMCP/reference/spending_functions.md),
   [`spending_hsd()`](https://openpharma.github.io/graphicalMCP/reference/spending_functions.md),
   [`spending_linear()`](https://openpharma.github.io/graphicalMCP/reference/spending_functions.md),
-  [`spending_wt()`](https://openpharma.github.io/graphicalMCP/reference/spending_wt.md)
-  (Wang-Tsiatis), and
+  `spending_wt()` (Wang-Tsiatis), and
   [`spending_with_time()`](https://openpharma.github.io/graphicalMCP/reference/spending_with_time.md)
   for a custom spending time
 - Added
@@ -117,12 +116,31 @@ CRAN release: 2026-08-27
 - Plotting examples, vignettes, and tests are skipped when `igraph` or
   `gMCP` is not installed
 
-## graphicalMCP (development version)
+## graphicalMCP 0.3.1
 
 - Gave an informative error when a graph has lost or has inconsistent
   hypothesis names (e.g. after `graph$hypotheses <- c(0.6, 0.4)`),
   instead of a cryptic downstream failure (Issue
   [\#110](https://github.com/openpharma/graphicalMCP/issues/110))
+- [`graph_generate_weights()`](https://openpharma.github.io/graphicalMCP/reference/graph_generate_weights.md)
+  is faster, by a factor of about 3 for 4 hypotheses and about 30 for 12
+  or more: all intersection hypotheses that delete the same hypothesis
+  are now calculated at once instead of one at a time. The weighting
+  strategy is unchanged
+- The testing and power functions no longer generate the weighting
+  strategy during input validation unless there are Hochberg groups,
+  which need it to check for uniform weights. Graphs with a single
+  hypothesis can now be tested without warnings or errors
+- Updated the vignette on generating the closure and the weighting
+  strategy: it describes how
+  [`graph_generate_weights()`](https://openpharma.github.io/graphicalMCP/reference/graph_generate_weights.md)
+  calculates blocks of intersection hypotheses at once, its benchmark of
+  approaches to calculating weighting strategies is regenerated and
+  extended to 20 hypotheses, and its benchmark of approaches to power
+  simulations is regenerated with all approaches simulating the same
+  scenario. The vignette no longer needs `lrstat`, `gMCP`, `bench`, or
+  `gt` to build, and its graph plot is skipped when `igraph` is not
+  installed
 - Fixed
   [`graph_calculate_power()`](https://openpharma.github.io/graphicalMCP/reference/graph_calculate_power.md)
   for boundary marginal power values of 0 or 1: Bonferroni testing no
@@ -134,3 +152,33 @@ CRAN release: 2026-08-27
   power is undefined at `alpha` of 0 or 1 (previously these produced an
   error or silently wrong power) (Issue
   [\#47](https://github.com/openpharma/graphicalMCP/issues/47))
+- [`graph_calculate_power()`](https://openpharma.github.io/graphicalMCP/reference/graph_calculate_power.md)
+  is faster for Bonferroni tests: the shortcut procedure is now applied
+  to all simulations at once instead of one simulation at a time.
+  Results are unchanged, including under a given seed
+- Removed `spending_wt()` (breaking change). It is not an alpha spending
+  function in the usual sense: the alpha spent at an analysis depends on
+  the information fractions of all analyses, including the final one, so
+  it cannot be used at an interim analysis on its own. Its result was
+  also random for three or more analyses, which made a test fail on
+  R-devel after a change in
+  [`stats::uniroot()`](https://rdrr.io/r/stats/uniroot.html). Use
+  [`spending_of()`](https://openpharma.github.io/graphicalMCP/reference/spending_functions.md),
+  [`spending_pocock()`](https://openpharma.github.io/graphicalMCP/reference/spending_functions.md),
+  or
+  [`spending_hsd()`](https://openpharma.github.io/graphicalMCP/reference/spending_functions.md)
+  instead; any function of `alpha` and `info_frac` can still be passed
+  as `spending_fn`
+- [`graph_test_closure()`](https://openpharma.github.io/graphicalMCP/reference/graph_test_closure.md)
+  now reports adjusted p-values without rounding, as
+  [`graph_test_shortcut()`](https://openpharma.github.io/graphicalMCP/reference/graph_test_shortcut.md)
+  does. Rounding to 10 decimal places is applied only when adjusted
+  p-values are compared with `alpha`, so rejection decisions are
+  unchanged and reported adjusted p-values change by at most 5e-11.
+  Accordingly,
+  [`adjust_p_bonferroni()`](https://openpharma.github.io/graphicalMCP/reference/adjust_p.md),
+  [`adjust_p_parametric()`](https://openpharma.github.io/graphicalMCP/reference/adjust_p.md),
+  [`adjust_p_simes()`](https://openpharma.github.io/graphicalMCP/reference/adjust_p.md),
+  and
+  [`adjust_p_hochberg()`](https://openpharma.github.io/graphicalMCP/reference/adjust_p.md)
+  no longer round their results
