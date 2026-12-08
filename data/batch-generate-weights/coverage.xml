@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE coverage SYSTEM "https://raw.githubusercontent.com/cobertura/cobertura/master/cobertura/src/site/htdocs/xml/coverage-04.dtd">
-<coverage line-rate="0.975809935205184" branch-rate="0" lines-covered="2259" lines-valid="2315" branches-covered="0" branches-valid="0" complexity="0" version="4.1.0" timestamp="2026-12-08 14:22:10.366575">
+<coverage line-rate="0.975809935205184" branch-rate="0" lines-covered="2259" lines-valid="2315" branches-covered="0" branches-valid="0" complexity="0" version="4.1.0" timestamp="2026-12-08 16:46:43.336926">
   <sources>
     <source>/home/runner/work/graphicalMCP/graphicalMCP</source>
   </sources>
