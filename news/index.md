@@ -118,6 +118,8 @@ CRAN release: 2026-08-27
 
 ## graphicalMCP 0.3.1
 
+CRAN release: 2026-12-08
+
 - Gave an informative error when a graph has lost or has inconsistent
   hypothesis names (e.g. after `graph$hypotheses <- c(0.6, 0.4)`),
   instead of a cryptic downstream failure (Issue

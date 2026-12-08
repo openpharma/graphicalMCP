@@ -126,7 +126,7 @@
 <li>Plotting examples, vignettes, and tests are skipped when <code>igraph</code> or <code>gMCP</code> is not installed</li>
 </ul></div>
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.3.1" id="graphicalmcp-031">graphicalMCP 0.3.1<a class="anchor" aria-label="anchor" href="#graphicalmcp-031"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.3.1" id="graphicalmcp-031">graphicalMCP 0.3.1<a class="anchor" aria-label="anchor" href="#graphicalmcp-031"></a></h2><p class="text-muted">CRAN release: 2026-12-08</p>
 <ul><li>Gave an informative error when a graph has lost or has inconsistent hypothesis names (e.g. after <code>graph$hypotheses &lt;- c(0.6, 0.4)</code>), instead of a cryptic downstream failure (Issue <a href="https://github.com/openpharma/graphicalMCP/issues/110" class="external-link">#110</a>)</li>
 <li>
 <code><a href="../reference/graph_generate_weights.html">graph_generate_weights()</a></code> is faster, by a factor of about 3 for 4 hypotheses and about 30 for 12 or more: all intersection hypotheses that delete the same hypothesis are now calculated at once instead of one at a time. The weighting strategy is unchanged</li>
