@@ -2,12 +2,23 @@
 % Please edit documentation in R/power_tests.R
 \name{graph_test_closure_fast}
 \alias{graph_test_closure_fast}
+\alias{graph_test_closure_vectorized}
 \alias{graph_test_shortcut_fast}
 \alias{graph_test_shortcut_vectorized}
 \title{Perform graphical multiple comparison procedures efficiently for power
 calculation}
 \usage{
 graph_test_closure_fast(p, alpha, adjusted_weights, matrix_intersections)
+
+graph_test_closure_vectorized(
+  p_sim,
+  alpha,
+  adjusted_weights,
+  matrix_intersections,
+  groups_simes = list(),
+  groups_hochberg = list(),
+  max_elements = 5e+05
+)
 
 graph_test_shortcut_fast(p, alpha, adjusted_weights)
 
@@ -24,7 +35,12 @@ hypothesis testing. Note that only one-sided tests are supported.}
 
 \item{adjusted_weights}{The adjusted hypothesis weights, which are the
 second half of columns from \code{\link[=graph_generate_weights]{graph_generate_weights()}} output, adjusted by
-the appropriate test types (Bonferroni, Simes, or parametric).}
+the appropriate test types (Bonferroni, Simes, or parametric). For
+\code{graph_test_closure_vectorized()}, only the columns of hypotheses with
+Bonferroni and parametric tests are adjusted. The columns of hypotheses
+in \code{groups_simes} and \code{groups_hochberg} are the hypothesis weights
+without adjustment, because their adjusted weights depend on the order of
+p-values and are calculated for each set of p-values.}
 
 \item{matrix_intersections}{A matrix of hypothesis indicators in a weighting
 strategy, which are the first half the \code{\link[=graph_generate_weights]{graph_generate_weights()}} output.}
@@ -32,12 +48,24 @@ strategy, which are the first half the \code{\link[=graph_generate_weights]{grap
 \item{p_sim}{A numeric matrix of one-sided p-values (unadjusted, raw), whose
 values should be between 0 & 1, with one row per set of p-values (e.g.,
 per simulation) and one column per hypothesis in \code{graph}.}
+
+\item{groups_simes, groups_hochberg}{Lists of integer vectors, each of which
+gives the hypotheses (columns) of one group tested with Simes or Hochberg
+tests, respectively. All other hypotheses are tested with the critical
+values given by their columns of \code{adjusted_weights}.}
+
+\item{max_elements}{A numeric value to limit memory usage. Sets of p-values
+are tested in batches such that the number of sets of p-values times the
+number of intersection hypotheses is at most \code{max_elements} per batch. A
+batch always has at least twice as many sets of p-values as hypotheses.
+Results do not depend on this value.}
 }
 \value{
 A logical or integer vector indicating whether each hypothesis can
-be rejected or not. For \code{graph_test_shortcut_vectorized()}, a logical
-matrix with the same dimensions as \code{p_sim}, indicating whether each
-hypothesis (column) can be rejected or not for each set of p-values (row).
+be rejected or not. For \code{graph_test_closure_vectorized()} and
+\code{graph_test_shortcut_vectorized()}, a logical matrix with the same
+dimensions as \code{p_sim}, indicating whether each hypothesis (column) can be
+rejected or not for each set of p-values (row).
 }
 \description{
 These functions performs similarly to \code{\link[=graph_test_closure]{graph_test_closure()}} or
@@ -46,10 +74,11 @@ For example, generating weights and calculating adjusted weights can be done
 only once. Vectorization has been applied where possible.
 
 \code{graph_test_closure_fast()} and \code{graph_test_shortcut_fast()} test a single
-set of p-values. \code{graph_test_shortcut_vectorized()} performs the same
-procedure as \code{graph_test_shortcut_fast()} for many sets of p-values at once,
-such as all simulations of a power calculation, and gives the same results
-as applying \code{graph_test_shortcut_fast()} to each row of \code{p_sim}.
+set of p-values. \code{graph_test_closure_vectorized()} and
+\code{graph_test_shortcut_vectorized()} perform the same procedures for many sets
+of p-values at once, such as all simulations of a power calculation. They
+give the same results as applying \code{graph_test_closure_fast()} and
+\code{graph_test_shortcut_fast()}, respectively, to each row of \code{p_sim}.
 }
 \seealso{
 \itemize{

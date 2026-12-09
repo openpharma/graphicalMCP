@@ -88,3 +88,6 @@
 * `graph_test_closure()` now reports adjusted p-values without rounding, as `graph_test_shortcut()` does. Rounding to 10 decimal places is applied only when adjusted p-values are compared with `alpha`, so rejection decisions are unchanged and reported adjusted p-values change by at most 5e-11. Accordingly, `adjust_p_bonferroni()`, `adjust_p_parametric()`, `adjust_p_simes()`, and `adjust_p_hochberg()` no longer round their results
 
 # graphicalMCP (development version)
+
+* `graph_calculate_power()` is faster for Simes, Hochberg, and parametric tests: the closed test procedure is now applied to all simulations at once instead of one simulation at a time. With 100,000 simulations, power for Simes or Hochberg tests is calculated about 15 to 20 times faster for 4 hypotheses and about 5 times faster for 10 hypotheses. Results are unchanged, including under a given seed
+* `graph_calculate_power()` now applies each function in `sim_success` once to each distinct set of rejected hypotheses instead of once to each simulation. Results are unchanged
