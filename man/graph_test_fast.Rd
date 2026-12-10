@@ -3,6 +3,7 @@
 \name{graph_test_closure_fast}
 \alias{graph_test_closure_fast}
 \alias{graph_test_closure_vectorized}
+\alias{graph_test_closure_shortcut_first}
 \alias{graph_test_shortcut_fast}
 \alias{graph_test_shortcut_vectorized}
 \title{Perform graphical multiple comparison procedures efficiently for power
@@ -13,6 +14,17 @@ graph_test_closure_fast(p, alpha, adjusted_weights, matrix_intersections)
 graph_test_closure_vectorized(
   p_sim,
   alpha,
+  adjusted_weights,
+  matrix_intersections,
+  groups_simes = list(),
+  groups_hochberg = list(),
+  max_elements = 5e+05
+)
+
+graph_test_closure_shortcut_first(
+  p_sim,
+  alpha,
+  matrix_weights,
   adjusted_weights,
   matrix_intersections,
   groups_simes = list(),
@@ -36,7 +48,8 @@ hypothesis testing. Note that only one-sided tests are supported.}
 \item{adjusted_weights}{The adjusted hypothesis weights, which are the
 second half of columns from \code{\link[=graph_generate_weights]{graph_generate_weights()}} output, adjusted by
 the appropriate test types (Bonferroni, Simes, or parametric). For
-\code{graph_test_closure_vectorized()}, only the columns of hypotheses with
+\code{graph_test_closure_vectorized()} and
+\code{graph_test_closure_shortcut_first()}, only the columns of hypotheses with
 Bonferroni and parametric tests are adjusted. The columns of hypotheses
 in \code{groups_simes} and \code{groups_hochberg} are the hypothesis weights
 without adjustment, because their adjusted weights depend on the order of
@@ -59,10 +72,15 @@ are tested in batches such that the number of sets of p-values times the
 number of intersection hypotheses is at most \code{max_elements} per batch. A
 batch always has at least twice as many sets of p-values as hypotheses.
 Results do not depend on this value.}
+
+\item{matrix_weights}{The hypothesis weights without adjustment, which are
+the second half of columns from \code{\link[=graph_generate_weights]{graph_generate_weights()}} output. They
+are used for the shortcut procedure with Bonferroni tests.}
 }
 \value{
 A logical or integer vector indicating whether each hypothesis can
-be rejected or not. For \code{graph_test_closure_vectorized()} and
+be rejected or not. For \code{graph_test_closure_vectorized()},
+\code{graph_test_closure_shortcut_first()}, and
 \code{graph_test_shortcut_vectorized()}, a logical matrix with the same
 dimensions as \code{p_sim}, indicating whether each hypothesis (column) can be
 rejected or not for each set of p-values (row).
@@ -79,6 +97,13 @@ set of p-values. \code{graph_test_closure_vectorized()} and
 of p-values at once, such as all simulations of a power calculation. They
 give the same results as applying \code{graph_test_closure_fast()} and
 \code{graph_test_shortcut_fast()}, respectively, to each row of \code{p_sim}.
+
+\code{graph_test_closure_shortcut_first()} gives the same results as
+\code{graph_test_closure_vectorized()} with less computation. It first applies
+the shortcut procedure with Bonferroni tests, whose rejections are also
+rejections of closure testing with Simes, Hochberg, or parametric tests. It
+then tests only the intersection hypotheses among the hypotheses not yet
+rejected, for the sets of p-values that could reject more hypotheses.
 }
 \seealso{
 \itemize{

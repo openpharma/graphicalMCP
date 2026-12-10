@@ -1,8 +1,8 @@
 # Closure testing of one simulation at a time, as a reference for
-# `graph_test_closure_vectorized()`. Simes and Hochberg adjusted weights are
-# calculated for each simulation with `adjust_weights_simes()` and
-# `adjust_weights_hochberg()`, and each simulation is tested with
-# `graph_test_closure_fast()`. The arguments are those of
+# `graph_test_closure_vectorized()` and `graph_test_closure_shortcut_first()`.
+# Simes and Hochberg adjusted weights are calculated for each simulation with
+# `adjust_weights_simes()` and `adjust_weights_hochberg()`, and each simulation
+# is tested with `graph_test_closure_fast()`. The arguments are those of
 # `graph_test_closure_vectorized()`, and `adjusted_weights` needs hypothesis
 # names as column names.
 closure_per_simulation <- function(p_sim,

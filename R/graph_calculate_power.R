@@ -285,7 +285,9 @@ graph_calculate_power <- function(graph,
   } else {
     # Closure testing is applied to all simulations at once rather than looping
     # over simulations. The results are the same as applying
-    # `graph_test_closure_fast()` to each simulation.
+    # `graph_test_closure_fast()` to each simulation. The shortcut procedure
+    # with Bonferroni tests is applied first, and only the hypotheses that it
+    # does not reject are tested with the intersection hypotheses among them.
     groups_parametric <- test_groups[test_types == "parametric", drop = FALSE]
     groups_simes <- test_groups[test_types == "simes", drop = FALSE]
     groups_hochberg <- test_groups[test_types == "hochberg", drop = FALSE]
@@ -312,9 +314,10 @@ graph_calculate_power <- function(graph,
     # re-calculated for each simulation, which is done within
     # `graph_test_closure_vectorized()`. Their columns of `adjusted_weights`
     # keep the weights from the closure.
-    simulation_test_results[] <- graph_test_closure_vectorized(
+    simulation_test_results[] <- graph_test_closure_shortcut_first(
       p_sim,
       alpha,
+      matrix_weights,
       adjusted_weights,
       matrix_intersections,
       groups_simes,
