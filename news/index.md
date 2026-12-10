@@ -184,3 +184,5 @@ CRAN release: 2026-12-08
   and
   [`adjust_p_hochberg()`](https://openpharma.github.io/graphicalMCP/reference/adjust_p.md)
   no longer round their results
+
+## graphicalMCP (development version)
