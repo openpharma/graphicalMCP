@@ -283,131 +283,46 @@ graph_calculate_power <- function(graph,
       matrix_weights
     )
   } else {
-    # Calculate Bonferroni adjusted weights ------------------------------------
-    groups_bonferroni <- test_groups[test_types == "bonferroni", drop = FALSE]
+    # Closure testing is applied to all simulations at once rather than looping
+    # over simulations. The results are the same as applying
+    # `graph_test_closure_fast()` to each simulation. The shortcut procedure
+    # with Bonferroni tests is applied first, and only the hypotheses that it
+    # does not reject are tested with the intersection hypotheses among them.
+    groups_parametric <- test_groups[test_types == "parametric", drop = FALSE]
+    groups_simes <- test_groups[test_types == "simes", drop = FALSE]
+    groups_hochberg <- test_groups[test_types == "hochberg", drop = FALSE]
 
     # Bonferroni adjusted weights are just the weights from the closure
-    adjusted_weights_bonferroni <-
-      matrix_weights[, unlist(groups_bonferroni), drop = FALSE]
-
-    # Calculate parametric adjusted weights ------------------------------------
-    groups_parametric <- test_groups[test_types == "parametric", drop = FALSE]
+    adjusted_weights <- matrix_weights
 
     # Parametric adjusted weights depend only on the joint distribution and
     # alpha. This allows adjusted weights to be calculated once, rather than
     # re-calculating for each simulation
-    adjusted_weights_parametric <- adjust_weights_parametric_util(
-      matrix_weights,
-      matrix_intersections,
-      test_corr,
-      alpha,
-      groups_parametric
-    )
-
-    # Separate Simes weighting strategy ----------------------------------------
-    groups_simes <- test_groups[test_types == "simes", drop = FALSE]
-
-    # The fastest option found for calculating Simes adjusted weights requires
-    # missing hypotheses' weights to be 0, rather than NA
-    matrix_weights_simes <-
-      matrix_weights[, unlist(groups_simes), drop = FALSE]
-
-    # Unlike Bonferroni and parametric adjusted weights, Simes adjusted weights
-    # depend on the order of p-values. This means they must be re-calculated for
-    # each simulation. Because this causes a bottleneck in calculations, Simes
-    # testing has been heavily optimized. Fast Simes testing requires Simes
-    # hypothesis numbers to be mapped to their relative position within the set
-    # of all Simes hypotheses. For example, if hypotheses 1/7 form a parametric
-    # group, and 2/5 & 3/4/6 each form a Simes group, the fast Simes functions
-    # will get hypotheses 2/5 & 3/4/6 passed, but the groups must first be
-    # re-indexed to 1/4 & 2/3/5 (their relative locations within all Simes
-    # groups).
-    groups_simes_reduce <- lapply(
-      groups_simes,
-      function(group) which(unlist(groups_simes) %in% group)
-    )
-
-    # Fast Simes testing also requires a set of p-values with columns already
-    # subset for Simes testing, similar to how the weighting strategy is subset
-    # for each test type
-    p_sim_simes <- p_sim[, unlist(groups_simes), drop = FALSE]
-
-    # Separate Hochberg weighting strategy -------------------------------------
-    # All Simes comments apply to Hochberg
-    groups_hochberg <- test_groups[test_types == "hochberg", drop = FALSE]
-
-    matrix_weights_hochberg <-
-      matrix_weights[, unlist(groups_hochberg), drop = FALSE]
-
-    matrix_intersections_hochberg <-
-      matrix_intersections[, unlist(groups_hochberg), drop = FALSE]
-
-    groups_hochberg_reduce <- lapply(
-      groups_hochberg,
-      function(group) which(unlist(groups_hochberg) %in% group)
-    )
-
-    p_sim_hochberg <- p_sim[, unlist(groups_hochberg), drop = FALSE]
-
-    # Apply closure testing to each simulation ---------------------------------
-    for (row in seq_len(sim_n)) {
-      # If there are no Simes groups, adjusted weights are the Simes weighting
-      # strategy (a matrix with 0 columns)
-      if (length(groups_simes) == 0) {
-        adjusted_weights_simes <- matrix_weights_simes
-      } else {
-        # Simes testing depends on p-values, so adjusted weights must be
-        # calculated for each simulation.
-        adjusted_weights_simes <- adjust_weights_simes(
-          matrix_weights_simes,
-          p_sim_simes[row, ],
-          groups_simes_reduce
+    if (length(groups_parametric) > 0) {
+      adjusted_weights[, unlist(groups_parametric)] <-
+        adjust_weights_parametric_util(
+          matrix_weights,
+          matrix_intersections,
+          test_corr,
+          alpha,
+          groups_parametric
         )
-
-        # *Note:* The Simes adjusted weights are incorrect for missing Simes
-        # hypotheses. To improve performance, missing hypotheses are given a
-        # zero value rather than NA before calculating adjusted weights. This
-        # results in missing hypotheses getting an adjusted weight calculated
-        # for them. These incorrect values are then replaced with zeroes for
-        # testing
-      }
-
-      # All Simes comments apply to similar lines for Hochberg
-      if (length(groups_hochberg) == 0) {
-        adjusted_weights_hochberg <- matrix_weights_hochberg
-      } else {
-        adjusted_weights_hochberg <- adjust_weights_hochberg(
-          matrix_weights_hochberg,
-          matrix_intersections_hochberg,
-          p_sim_hochberg[row, ],
-          groups_hochberg_reduce
-        )
-      }
-
-      # `graph_test_closure_fast()` requires hypotheses, p-values, and the
-      # intersections matrix to all have hypotheses/columns in the same order.
-      # P-values and the intersections matrix are already in the original order,
-      # so order the adjusted weights back in original hypothesis order.
-      adjusted_weights_all <- cbind(
-        adjusted_weights_bonferroni,
-        adjusted_weights_simes,
-        adjusted_weights_hochberg,
-        adjusted_weights_parametric
-      )[, hyp_names, drop = FALSE]
-
-      # Similar to Simes adjusted weights, the optimized testing function
-      # requires missing values to be replaced by zero. This line also replaces
-      # the incorrect Simes and Hochberg adjusted weights with zero.
-      adjusted_weights_all[!matrix_intersections] <- 0
-
-      # Record test results for one simulation, all groups
-      simulation_test_results[row, ] <- graph_test_closure_fast(
-        p_sim[row, ],
-        alpha,
-        adjusted_weights_all,
-        matrix_intersections
-      )
     }
+
+    # Unlike Bonferroni and parametric adjusted weights, Simes and Hochberg
+    # adjusted weights depend on the order of p-values. This means they must be
+    # re-calculated for each simulation, which is done within
+    # `graph_test_closure_vectorized()`. Their columns of `adjusted_weights`
+    # keep the weights from the closure.
+    simulation_test_results[] <- graph_test_closure_shortcut_first(
+      p_sim,
+      alpha,
+      matrix_weights,
+      adjusted_weights,
+      matrix_intersections,
+      groups_simes,
+      groups_hochberg
+    )
   }
 
   # Summarize power results ----------------------------------------------------
@@ -416,9 +331,38 @@ graph_calculate_power <- function(graph,
   # logical scalar. Applying such a function to each simulation, results in a
   # success indicator vector with one entry per simulation. The average of this
   # vector is the probability of "success".
+  #
+  # Simulations with the same test results have the same success indicator, and
+  # there are at most 2^m distinct sets of test results for m hypotheses. Each
+  # function is therefore applied once to each distinct set of test results
+  # rather than once to each simulation. Sets of test results are identified by
+  # treating the vector of rejections as a binary number.
+  rejection_pattern <-
+    drop(simulation_test_results %*% 2^(seq_len(num_hyps) - 1))
+  distinct_patterns <- unique(rejection_pattern)
+  distinct_test_results <- simulation_test_results[
+    match(distinct_patterns, rejection_pattern), ,
+    drop = FALSE
+  ]
+  pattern_of_simulation <- match(rejection_pattern, distinct_patterns)
+
   power_success <- vapply(
     sim_success,
-    function(fn_success) mean(apply(simulation_test_results, 1, fn_success)),
+    function(fn_success) {
+      success <- apply(distinct_test_results, 1, fn_success)
+
+      if (
+        is.atomic(success) &&
+          is.null(dim(success)) &&
+          length(success) == nrow(distinct_test_results)
+      ) {
+        mean(success[pattern_of_simulation])
+      } else {
+        # The function does not return a single value for each set of test
+        # results, so it is applied to each simulation
+        mean(apply(simulation_test_results, 1, fn_success))
+      }
+    },
     numeric(1)
   )
 

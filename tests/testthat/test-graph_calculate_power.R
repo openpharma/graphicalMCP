@@ -259,3 +259,82 @@ test_that("Bonferroni power uses the same results as per-simulation testing", {
   expect_identical(power$details$test_results, per_simulation)
   expect_equal(power$power$power_local, colMeans(per_simulation))
 })
+
+test_that("closure power uses the same results as per-simulation testing", {
+  # Hochberg tests need equal weights within a group, as in the Holm procedure
+  holm <- bonferroni_holm(6)
+  power <- graph_calculate_power(
+    holm,
+    test_groups = list(c(1, 4), c(2, 6, 3), 5),
+    test_types = c("simes", "hochberg", "bonferroni"),
+    sim_n = 500,
+    power_marginal = runif(6, 0.3, 0.9),
+    verbose = TRUE
+  )
+
+  gw <- graph_generate_weights(holm)
+  per_simulation <- power$details$test_results
+  per_simulation[] <- closure_per_simulation(
+    power$details$p_sim,
+    0.025,
+    gw[, 6 + seq_len(6)],
+    gw[, seq_len(6)],
+    groups_simes = list(c(1, 4)),
+    groups_hochberg = list(c(2, 6, 3))
+  )
+
+  expect_identical(power$details$test_results, per_simulation)
+  expect_equal(power$power$power_local, colMeans(per_simulation))
+})
+
+test_that("success criteria match applying functions to each simulation", {
+  rando <- random_graph(5)
+  success_fns <- list(
+    `H1 or H2` = function(x) x[1] || x[2],
+    all = function(x) all(x),
+    function(x) sum(x) >= 2,
+    function(x) x[["H3"]] && !x[["H5"]]
+  )
+
+  power <- graph_calculate_power(
+    rando,
+    sim_n = 1000,
+    power_marginal = runif(5, 0.3, 0.9),
+    sim_success = success_fns,
+    verbose = TRUE
+  )
+
+  per_simulation <- vapply(
+    success_fns,
+    function(fn) mean(apply(power$details$test_results, 1, fn)),
+    numeric(1)
+  )
+
+  expect_identical(power$power$power_success, per_simulation)
+
+  # A single distinct set of test results: no hypothesis is ever rejected
+  power_none <- graph_calculate_power(
+    rando,
+    sim_n = 100,
+    power_marginal = rep(0, 5),
+    sim_success = list(any = function(x) any(x), none = function(x) !any(x))
+  )
+
+  expect_identical(power_none$power$power_success, c(any = 0, none = 1))
+
+  # A function that does not return a single value is still applied to each
+  # simulation
+  fn_two_values <- function(x) x[1:2]
+  power_two_values <- graph_calculate_power(
+    rando,
+    sim_n = 100,
+    power_marginal = runif(5, 0.3, 0.9),
+    sim_success = fn_two_values,
+    verbose = TRUE
+  )
+
+  expect_identical(
+    unname(power_two_values$power$power_success),
+    mean(apply(power_two_values$details$test_results, 1, fn_two_values))
+  )
+})

@@ -140,7 +140,7 @@ With the above way of efficiently identifying rows of `weighting_strategy`, powe
     + Remove the rejected hypothesis and identify the row of the weighting strategy
     + Repeat until no more hypotheses can be rejected
 
-The small modification in Step 3b makes this approach much faster than the conventional approach for power simulations. For Bonferroni tests, `graphicalMCP::graph_calculate_power()` further runs Step 3 for all simulations at once, rather than for one simulation at a time. In each round, the row of the weighting strategy is identified for every simulation, hypotheses are rejected, and only simulations with a new rejection continue to the next round.
+The small modification in Step 3b makes this approach much faster than the conventional approach for power simulations. For Bonferroni tests, `graphicalMCP::graph_calculate_power()` further runs Step 3 for all simulations at once, rather than for one simulation at a time. In each round, the row of the weighting strategy is identified for every simulation, hypotheses are rejected, and only simulations with a new rejection continue to the next round. Simes, Hochberg, and parametric tests do not have such a shortcut in general, but they reject every hypothesis that Bonferroni tests reject. For these tests, `graphicalMCP::graph_calculate_power()` therefore runs Step 3 with Bonferroni tests first, and then tests only the intersection hypotheses among the hypotheses not yet rejected, which is also done for all simulations at once.
 
 ## Comparing different approaches to power simulations
 
