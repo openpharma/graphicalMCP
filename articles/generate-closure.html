@@ -478,7 +478,13 @@ tests, <code><a href="../reference/graph_calculate_power.html">graphicalMCP::gra
 Step 3 for all simulations at once, rather than for one simulation at a
 time. In each round, the row of the weighting strategy is identified for
 every simulation, hypotheses are rejected, and only simulations with a
-new rejection continue to the next round.</p>
+new rejection continue to the next round. Simes, Hochberg, and
+parametric tests do not have such a shortcut in general, but they reject
+every hypothesis that Bonferroni tests reject. For these tests,
+<code><a href="../reference/graph_calculate_power.html">graphicalMCP::graph_calculate_power()</a></code> therefore runs Step 3
+with Bonferroni tests first, and then tests only the intersection
+hypotheses among the hypotheses not yet rejected, which is also done for
+all simulations at once.</p>
 </div>
 <div class="section level3">
 <h3 id="comparing-different-approaches-to-power-simulations">Comparing different approaches to power simulations<a class="anchor" aria-label="anchor" href="#comparing-different-approaches-to-power-simulations"></a>

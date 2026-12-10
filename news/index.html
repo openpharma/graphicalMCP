@@ -144,7 +144,11 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="graphicalmcp-development-version">graphicalMCP (development version)<a class="anchor" aria-label="anchor" href="#graphicalmcp-development-version"></a></h2>
-</div>
+<ul><li>
+<code><a href="../reference/graph_calculate_power.html">graph_calculate_power()</a></code> is faster for Simes, Hochberg, and parametric tests. The closed test procedure is now applied to all simulations at once instead of one simulation at a time. The shortcut procedure with Bonferroni tests is applied first, because these tests reject every hypothesis that it rejects, and only the remaining hypotheses are tested with the intersection hypotheses among them. With 100,000 simulations for a Holm graph, power for Simes or Hochberg tests is calculated about 30 to 45 times faster for 4 hypotheses and about 75 to 120 times faster for 10 hypotheses. Parametric tests gain less (about 2 to 7 times faster for 4 to 6 hypotheses), because the calculation of their critical values is unchanged. Results are unchanged, including under a given seed</li>
+<li>
+<code><a href="../reference/graph_calculate_power.html">graph_calculate_power()</a></code> now applies each function in <code>sim_success</code> once to each distinct set of rejected hypotheses instead of once to each simulation. Results are unchanged</li>
+</ul></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

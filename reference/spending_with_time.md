@@ -96,8 +96,8 @@ spending_with_time(spending_of, spending_time_sub)
 #>     result[non_na] <- spent
 #>     result
 #> }
-#> <bytecode: 0x5dafb4224a98>
-#> <environment: 0x5dafb4225a20>
+#> <bytecode: 0x635e3b6f8e68>
+#> <environment: 0x635e3b6f9df0>
 
 # --- Monitoring with changed final information ---
 # Planned: 295 OS events at 3 analyses (185, 245, 295 events).

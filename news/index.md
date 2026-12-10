@@ -186,3 +186,21 @@ CRAN release: 2026-12-08
   no longer round their results
 
 ## graphicalMCP (development version)
+
+- [`graph_calculate_power()`](https://openpharma.github.io/graphicalMCP/reference/graph_calculate_power.md)
+  is faster for Simes, Hochberg, and parametric tests. The closed test
+  procedure is now applied to all simulations at once instead of one
+  simulation at a time. The shortcut procedure with Bonferroni tests is
+  applied first, because these tests reject every hypothesis that it
+  rejects, and only the remaining hypotheses are tested with the
+  intersection hypotheses among them. With 100,000 simulations for a
+  Holm graph, power for Simes or Hochberg tests is calculated about 30
+  to 45 times faster for 4 hypotheses and about 75 to 120 times faster
+  for 10 hypotheses. Parametric tests gain less (about 2 to 7 times
+  faster for 4 to 6 hypotheses), because the calculation of their
+  critical values is unchanged. Results are unchanged, including under a
+  given seed
+- [`graph_calculate_power()`](https://openpharma.github.io/graphicalMCP/reference/graph_calculate_power.md)
+  now applies each function in `sim_success` once to each distinct set
+  of rejected hypotheses instead of once to each simulation. Results are
+  unchanged

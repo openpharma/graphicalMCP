@@ -114,7 +114,9 @@ simulated from <code><a href="../reference/graph_calculate_power.html">graph_cal
 p-values are used to generate local power via
 <code><a href="../reference/graph_test_shortcut.html">graph_test_shortcut()</a></code> and <code><a href="../reference/graph_test_closure.html">graph_test_closure()</a></code>
 as the proportion of times every hypothesis can be rejected. We expect
-to observe matching results for 1000 random graphs.</p>
+to observe matching results for 1000 random graphs, except for p-values
+at the boundary of rejection with parametric tests, as explained
+below.</p>
 <div class="section level3">
 <h3 id="bonferroni-tests">Bonferroni tests<a class="anchor" aria-label="anchor" href="#bonferroni-tests"></a>
 </h3>
@@ -175,12 +177,28 @@ approach and the adjusted significance level approach. Two test groups
 are used with randomly assigned hypotheses.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu">here</span><span class="fu">::</span><span class="fu"><a href="https://here.r-lib.org/reference/here.html" class="external-link">here</a></span><span class="op">(</span><span class="st">"vignettes/internal-validation_parametric.csv"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># Matching power using the adjusted p-value approach</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">adjusted_p</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co"># Matching power using the adjusted significance level approach</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">adjusted_significance_level</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<span><span class="co"># Number of graphs with matching power using the adjusted p-value approach</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">adjusted_p</span> <span class="op">==</span> <span class="st">"TRUE"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 999</span></span>
+<span><span class="co"># Number of graphs with matching power using the adjusted significance level</span></span>
+<span><span class="co"># approach</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">adjusted_significance_level</span> <span class="op">==</span> <span class="st">"TRUE"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1000</span></span></code></pre></div>
+<p>Power matches for all 1000 graphs using the adjusted significance
+level approach, and for 999 graphs using the adjusted p-value approach.
+For the remaining graph, the two approaches differ in one of the 100
+simulations, in which the adjusted p-value of one hypothesis is larger
+than <code>alpha</code> by less than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>.
+Adjusted p-values for parametric tests are calculated by numerical
+integration, so <code><a href="../reference/graph_test_closure.html">graph_test_closure()</a></code> allows a tolerance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>
+when comparing them with <code>alpha</code> and rejects this hypothesis.
+The adjusted significance level approach, which is also used by
+<code><a href="../reference/graph_calculate_power.html">graph_calculate_power()</a></code>, compares p-values with adjusted
+significance levels without this tolerance and does not reject this
+hypothesis. Such differences are limited to p-values at the boundary of
+rejection and have a negligible impact on power.</p>
 </div>
 <div class="section level3">
 <h3 id="mixed-tests-of-bonferroni-hochberg-and-simes">Mixed tests of Bonferroni, Hochberg and Simes<a class="anchor" aria-label="anchor" href="#mixed-tests-of-bonferroni-hochberg-and-simes"></a>
@@ -213,12 +231,19 @@ assigned to the first test group and the test type for the second test
 group is randomly picked among Bonferroni, Hochberg and Simes tests.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu">here</span><span class="fu">::</span><span class="fu"><a href="https://here.r-lib.org/reference/here.html" class="external-link">here</a></span><span class="op">(</span><span class="st">"vignettes/internal-validation_parametric-mixed.csv"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># Matching power using the adjusted p-value approach</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">adjusted_p</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co"># Matching power using the adjusted significance level approach</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">adjusted_significance_level</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<span><span class="co"># Number of graphs with matching power using the adjusted p-value approach</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">adjusted_p</span> <span class="op">==</span> <span class="st">"TRUE"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 999</span></span>
+<span><span class="co"># Number of graphs with matching power using the adjusted significance level</span></span>
+<span><span class="co"># approach</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">adjusted_significance_level</span> <span class="op">==</span> <span class="st">"TRUE"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1000</span></span></code></pre></div>
+<p>As for parametric tests above, power matches for all 1000 graphs
+using the adjusted significance level approach, and for 999 graphs using
+the adjusted p-value approach. For the remaining graph, the two
+approaches differ in one of the 100 simulations, in which the adjusted
+p-value of one hypothesis is larger than <code>alpha</code> by less than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>.</p>
 </div>
 </div>
 <div class="section level2">
@@ -230,8 +255,10 @@ approach is to calculate the adjusted p-value of this hypothesis and
 compare it with <code>alpha</code>. Another approach is to calculate the
 adjusted significance level of this hypothesis and compare it with its
 p-value. Based on 1000 random graphs, these two approaches produce
-matching power for all types of tests. Therefore, the internal
-validation is considered to be complete.</p>
+matching power for all types of tests. The only exceptions are two
+simulations with parametric tests, in which an adjusted p-value is
+within the numerical tolerance of <code>alpha</code>. Therefore, the
+internal validation is considered to be complete.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

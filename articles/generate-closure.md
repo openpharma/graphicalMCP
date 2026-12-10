@@ -273,7 +273,14 @@ the conventional approach for power simulations. For Bonferroni tests,
 further runs Step 3 for all simulations at once, rather than for one
 simulation at a time. In each round, the row of the weighting strategy
 is identified for every simulation, hypotheses are rejected, and only
-simulations with a new rejection continue to the next round.
+simulations with a new rejection continue to the next round. Simes,
+Hochberg, and parametric tests do not have such a shortcut in general,
+but they reject every hypothesis that Bonferroni tests reject. For these
+tests,
+[`graphicalMCP::graph_calculate_power()`](https://openpharma.github.io/graphicalMCP/reference/graph_calculate_power.md)
+therefore runs Step 3 with Bonferroni tests first, and then tests only
+the intersection hypotheses among the hypotheses not yet rejected, which
+is also done for all simulations at once.
 
 ### Comparing different approaches to power simulations
 
