@@ -323,18 +323,290 @@ test_that("success criteria match applying functions to each simulation", {
   expect_identical(power_none$power$power_success, c(any = 0, none = 1))
 
   # A function that does not return a single value is still applied to each
-  # simulation
+  # simulation, with a warning
   fn_two_values <- function(x) x[1:2]
-  power_two_values <- graph_calculate_power(
-    rando,
-    sim_n = 100,
-    power_marginal = runif(5, 0.3, 0.9),
-    sim_success = fn_two_values,
-    verbose = TRUE
+  expect_warning(
+    power_two_values <- graph_calculate_power(
+      rando,
+      sim_n = 100,
+      power_marginal = runif(5, 0.3, 0.9),
+      sim_success = fn_two_values,
+      verbose = TRUE
+    ),
+    "should return a single value for each simulation"
   )
 
   expect_identical(
     unname(power_two_values$power$power_success),
     mean(apply(power_two_values$details$test_results, 1, fn_two_values))
+  )
+})
+
+test_that("standard errors match the results of individual simulations", {
+  rando <- random_graph(5)
+  success_fns <- list(
+    any_of_3 = function(x) x[1] || x[2] || x[3],
+    # A number rather than an indicator of success
+    num_rejected = function(x) sum(x)
+  )
+
+  sim_n <- 500
+  power <- graph_calculate_power(
+    rando,
+    power_marginal = runif(5, 0.3, 0.9),
+    sim_n = sim_n,
+    sim_success = success_fns,
+    verbose = TRUE
+  )
+  test_results <- power$details$test_results
+
+  expect_named(power, c("inputs", "power", "standard_error", "details"))
+  expect_named(power$standard_error, names(power$power))
+
+  # The standard deviation with `sim_n` as the denominator, divided by the
+  # square root of `sim_n`
+  standard_error <- function(x) {
+    sd(x) * sqrt((sim_n - 1) / sim_n) / sqrt(sim_n)
+  }
+
+  expect_equal(
+    power$standard_error$power_local,
+    apply(test_results, 2, standard_error)
+  )
+  expect_equal(
+    power$standard_error$rejection_expected,
+    standard_error(rowSums(test_results))
+  )
+  expect_equal(
+    power$standard_error$power_at_least_1,
+    standard_error(rowSums(test_results) > 0)
+  )
+  expect_equal(
+    power$standard_error$power_all,
+    standard_error(rowSums(test_results) == 5)
+  )
+  expect_equal(
+    power$standard_error$power_success,
+    vapply(
+      success_fns,
+      function(fn_success) standard_error(apply(test_results, 1, fn_success)),
+      numeric(1)
+    )
+  )
+
+  # The standard error of a proportion of simulations
+  expect_equal(
+    power$standard_error$power_local,
+    sqrt(power$power$power_local * (1 - power$power$power_local) / sim_n)
+  )
+})
+
+test_that("standard errors handle edge cases", {
+  holm <- bonferroni_holm(2)
+
+  # Power of exactly 0 or 1 has a standard error of 0. Without success
+  # criteria, there are no standard errors for them.
+  power <- graph_calculate_power(holm, power_marginal = c(1, 0), sim_n = 100)
+
+  expect_equal(unname(power$power$power_local), c(1, 0))
+  expect_identical(power$standard_error$power_local, c(H1 = 0, H2 = 0))
+  expect_identical(power$standard_error$rejection_expected, 0)
+  expect_identical(power$standard_error$power_at_least_1, 0)
+  expect_identical(power$standard_error$power_all, 0)
+  expect_length(power$standard_error$power_success, 0)
+
+  # A single simulation gives standard errors of 0 rather than missing values
+  power_one <- graph_calculate_power(
+    holm,
+    sim_n = 1,
+    sim_success = list(any = function(x) any(x))
+  )
+
+  expect_identical(
+    unlist(power_one$standard_error),
+    c(
+      power_local.H1 = 0,
+      power_local.H2 = 0,
+      rejection_expected = 0,
+      power_at_least_1 = 0,
+      power_all = 0,
+      power_success.any = 0
+    )
+  )
+
+  # A function which does not return a single value for each simulation has
+  # no standard error. Standard errors use the names given to success criteria.
+  expect_warning(
+    power_two_values <- graph_calculate_power(
+      holm,
+      power_marginal = c(0.8, 0.6),
+      sim_n = 100,
+      sim_success = list(function(x) x, function(x) x[[1]])
+    ),
+    "should return a single value for each simulation"
+  )
+
+  expect_identical(
+    names(power_two_values$standard_error$power_success),
+    names(power_two_values$power$power_success)
+  )
+  expect_identical(
+    unname(is.na(power_two_values$standard_error$power_success)),
+    c(TRUE, FALSE)
+  )
+  expect_equal(
+    power_two_values$standard_error$power_success[[2]],
+    power_two_values$standard_error$power_local[["H1"]]
+  )
+})
+
+test_that("success functions without a usable value give a warning", {
+  holm <- bonferroni_holm(3)
+
+  calculate_power <- function(sim_success) {
+    set.seed(5823)
+
+    graph_calculate_power(
+      holm,
+      power_marginal = c(0.9, 0.7, 0.5),
+      sim_n = 200,
+      sim_success = sim_success,
+      verbose = TRUE
+    )
+  }
+
+  # Functions returning a single logical or numeric value give no warning
+  expect_no_warning(
+    power_valid <- calculate_power(
+      list(
+        all = function(x) all(x),
+        count = function(x) sum(x),
+        single_integer = function(x) 1L
+      )
+    )
+  )
+
+  expect_false(anyNA(power_valid$power$power_success))
+  expect_false(anyNA(power_valid$standard_error$power_success))
+
+  test_results <- power_valid$details$test_results
+
+  # More than one value for each simulation: the power is unchanged, which is
+  # the mean of all returned values, and there is no standard error
+  expect_warning(
+    power_two_values <- calculate_power(list(two_values = function(x) x[1:2])),
+    paste0(
+      "Success function \"two_values\" should return a single value for ",
+      "each simulation but does not"
+    )
+  )
+
+  expect_equal(
+    power_two_values$power$power_success,
+    c(two_values = mean(test_results[, 1:2]))
+  )
+  expect_identical(
+    power_two_values$standard_error$power_success,
+    c(two_values = NA_real_)
+  )
+
+  # No value for each simulation
+  expect_warning(
+    expect_warning(
+      power_no_value <- calculate_power(list(no_value = function(x) NULL)),
+      "Success function \"no_value\" should return a single value"
+    ),
+    "argument is not numeric or logical"
+  )
+
+  expect_identical(
+    power_no_value$power$power_success,
+    c(no_value = NA_real_)
+  )
+  expect_identical(
+    power_no_value$standard_error$power_success,
+    c(no_value = NA_real_)
+  )
+
+  # A missing value for some simulations or for all simulations
+  for (fn_missing in list(
+    function(x) if (x[[3]]) NA else x[[1]],
+    function(x) NA,
+    function(x) NA_real_
+  )) {
+    expect_warning(
+      power_missing <- calculate_power(list(missing = fn_missing)),
+      paste0(
+        "Success function \"missing\" returns a missing value \\(NA\\) for ",
+        "some simulations"
+      )
+    )
+
+    expect_identical(
+      power_missing$power$power_success,
+      c(missing = NA_real_)
+    )
+    expect_identical(
+      power_missing$standard_error$power_success,
+      c(missing = NA_real_)
+    )
+  }
+
+  # A value which is not logical or numeric
+  expect_warning(
+    power_character <- calculate_power(
+      list(character = function(x) paste(x, collapse = ""))
+    ),
+    paste0(
+      "Success function \"character\" should return a logical or numeric ",
+      "value"
+    )
+  )
+
+  expect_identical(
+    power_character$power$power_success,
+    c(character = NA_real_)
+  )
+  expect_identical(
+    power_character$standard_error$power_success,
+    c(character = NA_real_)
+  )
+
+  # One warning for each function with a problem. A function without a name is
+  # identified by its body or, in a partly named list, by its position. Other
+  # power values and standard errors are not affected.
+  warnings_unnamed <- capture_warnings(
+    power_unnamed <- calculate_power(
+      list(function(x) all(x), function(x) x[1:2], function(x) NA)
+    )
+  )
+
+  expect_length(warnings_unnamed, 2)
+  expect_match(warnings_unnamed[[1]], "Success function \"x[1:2]\"", fixed = TRUE)
+  expect_match(warnings_unnamed[[2]], "Success function \"NA\"", fixed = TRUE)
+
+  expect_equal(
+    power_unnamed$power$power_success[[1]],
+    power_valid$power$power_success[["all"]]
+  )
+  expect_equal(
+    power_unnamed$standard_error$power_success[[1]],
+    power_valid$standard_error$power_success[["all"]]
+  )
+  expect_identical(power_unnamed$power[1:4], power_valid$power[1:4])
+  expect_identical(
+    power_unnamed$standard_error[1:4],
+    power_valid$standard_error[1:4]
+  )
+
+  warnings_partly_named <- capture_warnings(
+    calculate_power(list(all = function(x) all(x), function(x) NA))
+  )
+
+  expect_length(warnings_partly_named, 1)
+  expect_match(
+    warnings_partly_named[[1]],
+    "Success function number 2 returns a missing value",
+    fixed = TRUE
   )
 })

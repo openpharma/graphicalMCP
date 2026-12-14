@@ -82,3 +82,20 @@ test_that("printing blended power", {
     )
   )
 })
+
+test_that("printing a power report without standard errors", {
+  g <- huque_etal()
+
+  set.seed(51223)
+  power <- graph_calculate_power(
+    g,
+    sim_n = 100,
+    power_marginal = c(0.9, 0.8, 0.7, 0.6),
+    sim_success = list(`H1 and H2` = function(x) x[1] && x[2])
+  )
+
+  # As created by versions of the package before standard errors were added
+  power$standard_error <- NULL
+
+  expect_snapshot(power)
+})

@@ -246,6 +246,12 @@ power_output <- graph_calculate_power(
 power_output$power
 ```
 
+These power values are estimated from simulations, so they vary from one run of simulations to another. Their Monte Carlo standard errors measure this variation and are available as follows. With `sim_n = 1e5`, the standard error of a power value is at most 0.0016, and it is halved by using four times as many simulations.
+
+```{r power-calculate-standard-error}
+power_output$standard_error
+```
+
 To see the detailed outputs of all simulated p-values and rejection decisions for all hypotheses, specify `verbose = TRUE`. This will produce a lot of outputs. To allow flexible printing functions, a user can change the following:
 
 - The indented space with the default setting of `indent = 2`
