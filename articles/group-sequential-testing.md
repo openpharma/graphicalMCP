@@ -2198,7 +2198,7 @@ internally evaluates spending functions at the current local
 significance level for each hypothesis (i.e., hypothesis weight
 $`\times`$ overall $`\alpha`$), which can be very small as weights shift
 during the procedure. While
-[`rpact::getDesignGroupSequential()`](https://docs.rpact.org/reference/getDesignGroupSequential.html)
+[`rpact::getDesignGroupSequential()`](https://docs.rpact.org//reference/getDesignGroupSequential.html)
 accepts small alpha values, it issues warnings for alpha below
 $`10^{-6}`$ (“out of validated bounds”) and throws an error when alpha
 is exactly 0 — which occurs when a hypothesis has zero weight. The

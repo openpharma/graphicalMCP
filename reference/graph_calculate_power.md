@@ -7,7 +7,8 @@ multiple comparison procedure. By default, it calculate the local power,
 which is the probability to reject an individual hypothesis, the
 probability to reject at least one hypothesis, the probability to reject
 all hypotheses, the expected number of rejections, and the probability
-of user-defined success criteria. See
+of user-defined success criteria. Monte Carlo standard errors of these
+values are also provided. See
 [`vignette("shortcut-testing")`](https://openpharma.github.io/graphicalMCP/articles/shortcut-testing.md)
 and
 [`vignette("closed-testing")`](https://openpharma.github.io/graphicalMCP/articles/closed-testing.md)
@@ -90,7 +91,9 @@ graph_calculate_power(
   `sim_success = list("1 and 2" = function(x) x[1] && x[2])`. If the
   list is not named, the function body will be used as the name. Lambda
   functions also work starting with R 4.1, e.g.
-  `sim_success = list(\(x) x[3] || x[4])`.
+  `sim_success = list(\(x) x[3] || x[4])`. A warning is given if a
+  function does not return a single non-missing value for each
+  simulation.
 
 - verbose:
 
@@ -99,7 +102,7 @@ graph_calculate_power(
 
 ## Value
 
-A `power_report` object with a list of 3 elements:
+A `power_report` object with a list of 4 elements:
 
 - `inputs` - Input parameters, which is a list of:
 
@@ -139,6 +142,10 @@ A `power_report` object with a list of 3 elements:
 
   - `sim_success` is met.
 
+- `standard_error` - A list of Monte Carlo standard errors of the values
+  in `power`, with the same elements as `power`. See Monte Carlo
+  standard errors below.
+
 - `details` - An optional list of datasets showing simulated p-values
   and results for each simulation.
 
@@ -165,6 +172,34 @@ graphical multiple comparison procedure to determine which hypotheses
 are rejected. This process is repeated `n_sim` times to produce the
 power values as the proportion of simulations in which a particular
 success criterion is met.
+
+## Monte Carlo standard errors
+
+Power values are estimated from `sim_n` simulations, so they vary from
+one run of simulations to another. The standard error of a power value
+measures this variation. It is calculated as the standard deviation of
+the corresponding values of individual simulations, divided by the
+square root of `sim_n`. For a proportion of simulations \\p\\, such as
+the local power, this is \$\$\sqrt{p(1-p)/n},\$\$ where \\n\\ is
+`sim_n`.
+
+A standard error can be interpreted as follows:
+
+- A power value plus or minus 2 standard errors is an approximate 95%
+  confidence interval for the power that an unlimited number of
+  simulations would give. For example, a power value of 0.8 from 100,000
+  simulations has a standard error of about 0.0013, so this power is
+  between about 0.797 and 0.803.
+
+- If this interval is too wide, a larger `sim_n` is needed. Using four
+  times as many simulations halves the standard error.
+
+- The difference between two power values from two runs of simulations
+  with different seeds has a standard error of \\\sqrt{s_1^2 + s_2^2}\\,
+  where \\s_1\\ and \\s_2\\ are the standard errors of the two values. A
+  difference within 2 of these standard errors can be explained by the
+  simulations alone. With the same seed, the two values are not
+  independent and this formula does not apply.
 
 ## References
 
@@ -285,16 +320,18 @@ graph_calculate_power(
 #>                H3  0  0  1  0
 #>                H4  0  0  0  1
 #> 
-#> Power calculation ($power) -----------------------------------------------------
-#>                                 H1   H2   H3   H4
-#>                  Local power: 0.02 0.01 0.00 0.00
+#> Power calculation ($power, $standard_error) ------------------------------------
+#>                                    H1      H2      H3      H4
+#>                  Local power:    0.02    0.01    0.00    0.00
+#>               Standard error: 0.01400 0.00995 0.00000 0.00000
 #> 
-#>   Expected no. of rejections: 0.03
-#>    Power to reject 1 or more: 0.03
-#>          Power to reject all: 0
+#>                               Estimate Standard error
+#>   Expected no. of rejections:     0.03        0.01706
+#>    Power to reject 1 or more:     0.03        0.01706
+#>          Power to reject all:     0.00        0.00000
 #> 
-#>   Success measure Power
-#>      .[1] || .[2]  0.03
-#>      .[1] && .[2]  0.00
+#>   Success measure Power Standard error
+#>      .[1] || .[2]  0.03        0.01706
+#>      .[1] && .[2]  0.00        0.00000
 #> 
 ```

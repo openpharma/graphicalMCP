@@ -783,21 +783,26 @@ print(power_verbose_output_parametric_simes,
 #>                  H5 0.5000 0.2500 0.5000 0.0625 1.0000 0.5000
 #>                  H6 0.2500 0.5000 0.1250 0.5000 0.5000 1.0000
 #> 
-#> Power calculation ($power) -----------------------------------------------------
-#>                                      H1      H2      H3      H4      H5      H6
-#>                    Local power: 0.76437 0.75656 0.52086 0.67302 0.40234 0.63292
+#> Power calculation ($power, $standard_error) ------------------------------------
+#>                                         H1         H2         H3         H4
+#>                    Local power:    0.76437    0.75656    0.52086    0.67302
+#>                 Standard error: 0.00134205 0.00135712 0.00157976 0.00148346
+#>                                         H5         H6
+#>                    Local power:    0.40234    0.63292
+#>                 Standard error: 0.00155069 0.00152424
 #> 
-#>     Expected no. of rejections: 3.75007
-#>      Power to reject 1 or more: 0.86277
-#>            Power to reject all: 0.32537
+#>                                 Estimate Standard error
+#>     Expected no. of rejections:  3.75007     0.00679775
+#>      Power to reject 1 or more:  0.86277     0.00108811
+#>            Power to reject all:  0.32537     0.00148157
 #> 
-#>                Success measure   Power
-#>                             H1 0.76437
-#>     Expected no. of rejections 3.75007
-#>                       AtLeast1 0.86277
-#>                            All 0.32537
-#>                        H1andH2 0.65816
-#>                                0.63324
+#>                Success measure   Power Standard error
+#>                             H1 0.76437     0.00134205
+#>     Expected no. of rejections 3.75007     0.00679775
+#>                       AtLeast1 0.86277     0.00108811
+#>                            All 0.32537     0.00148157
+#>                        H1andH2 0.65816     0.00149995
+#>                                0.63324     0.00152397
 #> 
 #> Simulation details ($details) --------------------------------------------------
 #>         p_sim_H1    p_sim_H2    p_sim_H3    p_sim_H4    p_sim_H5    p_sim_H6 rej_H1

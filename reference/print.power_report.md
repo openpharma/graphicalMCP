@@ -1,8 +1,8 @@
 # S3 print method for the class `power_report`
 
 A printed `power_report` displays the initial graph, testing and
-simulation options, power outputs, and optional detailed simulations and
-test results.
+simulation options, power outputs with their Monte Carlo standard
+errors, and optional detailed simulations and test results.
 
 ## Usage
 

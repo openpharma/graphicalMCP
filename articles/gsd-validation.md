@@ -231,7 +231,7 @@ if (all_pass) cat("All boundary comparisons with gsDesign PASS\n")
 ### Comparison with rpact
 
 rpact computes boundaries via
-[`getDesignGroupSequential()`](https://docs.rpact.org/reference/getDesignGroupSequential.html).
+[`getDesignGroupSequential()`](https://docs.rpact.org//reference/getDesignGroupSequential.html).
 The `criticalValues` field contains Z-scale boundaries and `stageLevels`
 contains nominal p-value boundaries.
 

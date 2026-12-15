@@ -179,7 +179,7 @@ design object. We access it via <code>$alphaSpent</code>.</p>
 <span></span>
 <span>  <span class="co"># O'Brien-Fleming</span></span>
 <span>  <span class="va">graphicalMCP_of</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spending_functions.html">spending_of</a></span><span class="op">(</span><span class="va">alpha</span>, <span class="va">t</span><span class="op">)</span></span>
-<span>  <span class="va">rpact_of</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.rpact.org/reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
+<span>  <span class="va">rpact_of</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.rpact.org//reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
 <span>    typeOfDesign <span class="op">=</span> <span class="st">"OF"</span>,</span>
 <span>    informationRates <span class="op">=</span> <span class="va">t</span>,</span>
 <span>    alpha <span class="op">=</span> <span class="va">alpha</span></span>
@@ -191,7 +191,7 @@ design object. We access it via <code>$alphaSpent</code>.</p>
 <span></span>
 <span>  <span class="co"># Pocock</span></span>
 <span>  <span class="va">graphicalMCP_poc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spending_functions.html">spending_pocock</a></span><span class="op">(</span><span class="va">alpha</span>, <span class="va">t</span><span class="op">)</span></span>
-<span>  <span class="va">rpact_poc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.rpact.org/reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
+<span>  <span class="va">rpact_poc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.rpact.org//reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
 <span>    typeOfDesign <span class="op">=</span> <span class="st">"P"</span>,</span>
 <span>    informationRates <span class="op">=</span> <span class="va">t</span>,</span>
 <span>    alpha <span class="op">=</span> <span class="va">alpha</span></span>
@@ -331,7 +331,7 @@ information fractions (the last is always 1).</p>
 <h3 id="comparison-with-rpact-1">Comparison with rpact<a class="anchor" aria-label="anchor" href="#comparison-with-rpact-1"></a>
 </h3>
 <p>rpact computes boundaries via
-<code><a href="https://docs.rpact.org/reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential()</a></code>. The <code>criticalValues</code>
+<code><a href="https://docs.rpact.org//reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential()</a></code>. The <code>criticalValues</code>
 field contains Z-scale boundaries and <code>stageLevels</code> contains
 nominal p-value boundaries.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -347,7 +347,7 @@ nominal p-value boundaries.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">tc</span> <span class="kw">in</span> <span class="va">rpact_cases</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">rpact_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.rpact.org/reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
+<span>  <span class="va">rpact_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.rpact.org//reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
 <span>    typeOfDesign <span class="op">=</span> <span class="va">tc</span><span class="op">$</span><span class="va">type</span>,</span>
 <span>    informationRates <span class="op">=</span> <span class="va">tc</span><span class="op">$</span><span class="va">t</span>,</span>
 <span>    alpha <span class="op">=</span> <span class="va">tc</span><span class="op">$</span><span class="va">alpha</span></span>
@@ -384,7 +384,7 @@ nominal p-value boundaries.</p>
 <span><span class="va">graphicalMCP_b</span> <span class="op">&lt;-</span> <span class="fu">graphicalMCP</span><span class="fu">:::</span><span class="fu"><a href="../reference/gs_boundaries.html">gs_boundaries</a></span><span class="op">(</span><span class="fl">0.025</span>, <span class="va">t</span>, <span class="va">spending_of</span><span class="op">)</span></span>
 <span><span class="va">gsd_d</span> <span class="op">&lt;-</span> <span class="fu">gsDesign</span><span class="fu">::</span><span class="fu"><a href="https://keaven.github.io/gsDesign//reference/gsDesign.html" class="external-link">gsDesign</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">3</span>, test.type <span class="op">=</span> <span class="fl">1</span>, alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
 <span>                             sfu <span class="op">=</span> <span class="fu">gsDesign</span><span class="fu">::</span><span class="va"><a href="https://keaven.github.io/gsDesign//reference/sfLDOF.html" class="external-link">sfLDOF</a></span>, timing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">rpact_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.rpact.org/reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
+<span><span class="va">rpact_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.rpact.org//reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
 <span>  typeOfDesign <span class="op">=</span> <span class="st">"OF"</span>, informationRates <span class="op">=</span> <span class="va">t</span>, alpha <span class="op">=</span> <span class="fl">0.025</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -599,7 +599,7 @@ rpact.</p>
 <span>    <span class="co"># rpact boundary at this alpha (only when info_frac ends at 1,</span></span>
 <span>    <span class="co"># since rpact requires the last information rate to be 1)</span></span>
 <span>    <span class="kw">if</span> <span class="op">(</span><span class="va">k</span> <span class="op">==</span> <span class="va">K</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="va">rpact_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu"><a href="https://docs.rpact.org/reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
+<span>      <span class="va">rpact_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu"><a href="https://docs.rpact.org//reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
 <span>        typeOfDesign <span class="op">=</span> <span class="va">sc</span><span class="op">$</span><span class="va">type</span>,</span>
 <span>        informationRates <span class="op">=</span> <span class="va">sc</span><span class="op">$</span><span class="va">t</span>,</span>
 <span>        alpha <span class="op">=</span> <span class="va">alpha_rep</span></span>
@@ -648,7 +648,7 @@ O’Brien-Fleming spending with two analyses at information fractions
 <span>  <span class="co"># rpact requires last info rate = 1; only compare at final analysis</span></span>
 <span>  <span class="va">rpact_nom</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">k</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">rpact_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu"><a href="https://docs.rpact.org/reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
+<span>    <span class="va">rpact_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu"><a href="https://docs.rpact.org//reference/getDesignGroupSequential.html" class="external-link">getDesignGroupSequential</a></span><span class="op">(</span></span>
 <span>      typeOfDesign <span class="op">=</span> <span class="st">"asOF"</span>, informationRates <span class="op">=</span> <span class="va">t</span>, alpha <span class="op">=</span> <span class="va">alpha_k</span></span>
 <span>    <span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="va">rpact_nom</span> <span class="op">&lt;-</span> <span class="va">rpact_d</span><span class="op">$</span><span class="va">stageLevels</span><span class="op">[</span><span class="va">k</span><span class="op">]</span></span>

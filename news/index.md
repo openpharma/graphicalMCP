@@ -204,3 +204,15 @@ CRAN release: 2026-12-08
   now applies each function in `sim_success` once to each distinct set
   of rejected hypotheses instead of once to each simulation. Results are
   unchanged
+- [`graph_calculate_power()`](https://openpharma.github.io/graphicalMCP/reference/graph_calculate_power.md)
+  now reports the Monte Carlo standard errors of all power values. They
+  are in the new element `standard_error` of its result, which has the
+  same elements as `power`, and are printed next to the power values. A
+  standard error shows how much a power value varies from one run of
+  simulations to another, which helps to choose the number of
+  simulations. Power values are unchanged
+- [`graph_calculate_power()`](https://openpharma.github.io/graphicalMCP/reference/graph_calculate_power.md)
+  now gives a warning if a function in `sim_success` does not return a
+  single non-missing value for each simulation. Such a function
+  previously gave a power value which is `NA` or not a proportion of
+  simulations without any notice. Power values are unchanged

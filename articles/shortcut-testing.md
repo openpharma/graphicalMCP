@@ -485,6 +485,37 @@ power_output$power
 #>                    0.66726                    0.74695
 ```
 
+These power values are estimated from simulations, so they vary from one
+run of simulations to another. Their Monte Carlo standard errors measure
+this variation and are available as follows. With `sim_n = 1e5`, the
+standard error of a power value is at most 0.0016, and it is halved by
+using four times as many simulations.
+
+``` r
+
+power_output$standard_error
+#> $power_local
+#>          H1          H2          H3          H4 
+#> 0.001342852 0.001352724 0.001566591 0.001460797 
+#> 
+#> $rejection_expected
+#> [1] 0.004694882
+#> 
+#> $power_at_least_1
+#> [1] 0.00111162
+#> 
+#> $power_all
+#> [1] 0.00158068
+#> 
+#> $power_success
+#>                         H1 Expected no. of rejections 
+#>                0.001342852                0.004694882 
+#>                   AtLeast1                        All 
+#>                0.001111620                0.001580680 
+#>                    H1andH2       (H1andH3)or(H2andH4) 
+#>                0.001490047                0.001374830
+```
+
 To see the detailed outputs of all simulated p-values and rejection
 decisions for all hypotheses, specify `verbose = TRUE`. This will
 produce a lot of outputs. To allow flexible printing functions, a user
@@ -555,21 +586,23 @@ print(power_verbose_output, indent = 4, precision = 6)
 #>                  H3 0.50 0.25 1.00 0.50
 #>                  H4 0.25 0.50 0.50 1.00
 #> 
-#> Power calculation ($power) -----------------------------------------------------
-#>                                      H1      H2      H3      H4
-#>                    Local power: 0.76396 0.75887 0.56767 0.69133
+#> Power calculation ($power, $standard_error) ------------------------------------
+#>                                         H1         H2         H3         H4
+#>                    Local power:    0.76396    0.75887    0.56767    0.69133
+#>                 Standard error: 0.00134285 0.00135272 0.00156659 0.00146080
 #> 
-#>     Expected no. of rejections: 2.78183
-#>      Power to reject 1 or more: 0.85557
-#>            Power to reject all: 0.51205
+#>                                 Estimate Standard error
+#>     Expected no. of rejections:  2.78183     0.00469488
+#>      Power to reject 1 or more:  0.85557     0.00111162
+#>            Power to reject all:  0.51205     0.00158068
 #> 
-#>                Success measure   Power
-#>                             H1 0.76396
-#>     Expected no. of rejections 2.78183
-#>                       AtLeast1 0.85557
-#>                            All 0.51205
-#>                        H1andH2 0.66726
-#>           (H1andH3)or(H2andH4) 0.74695
+#>                Success measure   Power Standard error
+#>                             H1 0.76396     0.00134285
+#>     Expected no. of rejections 2.78183     0.00469488
+#>                       AtLeast1 0.85557     0.00111162
+#>                            All 0.51205     0.00158068
+#>                        H1andH2 0.66726     0.00149005
+#>           (H1andH3)or(H2andH4) 0.74695     0.00137483
 #> 
 #> Simulation details ($details) --------------------------------------------------
 #>         p_sim_H1    p_sim_H2    p_sim_H3    p_sim_H4 rej_H1 rej_H2 rej_H3 rej_H4
