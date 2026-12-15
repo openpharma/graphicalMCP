@@ -2,7 +2,8 @@
 #'
 #' @description
 #' A printed `power_report` displays the initial graph, testing and simulation
-#' options, power outputs, and optional detailed simulations and test results.
+#' options, power outputs with their Monte Carlo standard errors, and optional
+#' detailed simulations and test results.
 #'
 #' @param x An object of the class `power_report` to print
 #' @inheritParams print.graph_report
@@ -155,11 +156,21 @@ print.power_report <- function(x, ..., precision = 4, indent = 2, rows = 10) {
   print(df_corr, row.names = FALSE)
 
   # Power ----------------------------------------------------------------------
+  # A report created before standard errors were added does not have them, and
+  # is printed without them
+  has_standard_error <- !is.null(x$standard_error)
+
   cat("\n")
-  section_break("Power calculation ($power)")
+  section_break(
+    if (has_standard_error) {
+      "Power calculation ($power, $standard_error)"
+    } else {
+      "Power calculation ($power)"
+    }
+  )
 
   local_mat <- matrix(
-    x$power$power_local,
+    format(x$power$power_local, digits = precision),
     nrow = 1,
     dimnames = list(
       paste0(pad, "               Local power:"),
@@ -167,30 +178,70 @@ print.power_report <- function(x, ..., precision = 4, indent = 2, rows = 10) {
     ),
   )
 
-  print(as.data.frame(format(local_mat, digits = precision)))
+  if (has_standard_error) {
+    local_mat <- rbind(
+      local_mat,
+      format(x$standard_error$power_local, digits = precision)
+    )
+    rownames(local_mat)[[2]] <- paste0(pad, "            Standard error:")
+  }
+
+  print(as.data.frame(local_mat))
   cat("\n")
 
-  cat(
-    pad,
-    "Expected no. of rejections: ",
-    format(x$power$rejection_expected, digits = precision),
-    "\n",
-    sep = ""
-  )
-  cat(
-    pad,
-    " Power to reject 1 or more: ",
-    format(x$power$power_at_least_1, digits = precision),
-    "\n",
-    sep = ""
-  )
-  cat(
-    pad,
-    "       Power to reject all: ",
-    format(x$power$power_all, digits = precision),
-    "\n",
-    sep = ""
-  )
+  if (has_standard_error) {
+    summary_df <- data.frame(
+      `Estimate` = format(
+        c(
+          x$power$rejection_expected,
+          x$power$power_at_least_1,
+          x$power$power_all
+        ),
+        digits = precision
+      ),
+      `Standard error` = format(
+        c(
+          x$standard_error$rejection_expected,
+          x$standard_error$power_at_least_1,
+          x$standard_error$power_all
+        ),
+        digits = precision
+      ),
+      row.names = paste0(
+        pad,
+        c(
+          "Expected no. of rejections:",
+          " Power to reject 1 or more:",
+          "       Power to reject all:"
+        )
+      ),
+      check.names = FALSE
+    )
+
+    print(summary_df)
+  } else {
+    cat(
+      pad,
+      "Expected no. of rejections: ",
+      format(x$power$rejection_expected, digits = precision),
+      "\n",
+      sep = ""
+    )
+    cat(
+      pad,
+      " Power to reject 1 or more: ",
+      format(x$power$power_at_least_1, digits = precision),
+      "\n",
+      sep = ""
+    )
+    cat(
+      pad,
+      "       Power to reject all: ",
+      format(x$power$power_all, digits = precision),
+      "\n",
+      sep = ""
+    )
+  }
 
   if (!length(x$power$power_success) == 0) {
     cat("\n")
@@ -200,6 +251,11 @@ print.power_report <- function(x, ..., precision = 4, indent = 2, rows = 10) {
       `Power` = format(x$power$power_success, digits = precision),
       check.names = FALSE
     )
+
+    if (has_standard_error) {
+      success_df$`Standard error` <-
+        format(x$standard_error$power_success, digits = precision)
+    }
 
     print(success_df, row.names = FALSE)
   }

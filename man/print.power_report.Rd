@@ -26,7 +26,8 @@ procedure.
 }
 \description{
 A printed \code{power_report} displays the initial graph, testing and simulation
-options, power outputs, and optional detailed simulations and test results.
+options, power outputs with their Monte Carlo standard errors, and optional
+detailed simulations and test results.
 }
 \examples{
 # A graphical multiple comparison procedure with two primary hypotheses (H1

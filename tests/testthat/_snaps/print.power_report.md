@@ -37,13 +37,15 @@
                      H3  0  0  1  0
                      H4  0  0  0  1
       
-      Power calculation ($power) -----------------------------------------------------
+      Power calculation ($power, $standard_error) ------------------------------------
                                     H1 H2 H3 H4
                        Local power:  0  0  0  0
+                    Standard error:  0  0  0  0
       
-        Expected no. of rejections: 0
-         Power to reject 1 or more: 0
-               Power to reject all: 0
+                                    Estimate Standard error
+        Expected no. of rejections:        0              0
+         Power to reject 1 or more:        0              0
+               Power to reject all:        0              0
       
       Simulation details ($details) --------------------------------------------------
           p_sim_H1 p_sim_H2 p_sim_H3 p_sim_H4 rej_H1 rej_H2 rej_H3 rej_H4
@@ -93,13 +95,15 @@
                          H3  0  0  1  0
                          H4  0  0  0  1
       
-      Power calculation ($power) -----------------------------------------------------
-                                          H1   H2   H3   H4
-                           Local power: 0.02 0.00 0.00 0.00
+      Power calculation ($power, $standard_error) ------------------------------------
+                                           H1    H2    H3    H4
+                           Local power:  0.02  0.00  0.00  0.00
+                        Standard error: 0.014 0.000 0.000 0.000
       
-            Expected no. of rejections: 0.02
-             Power to reject 1 or more: 0.02
-                   Power to reject all: 0
+                                        Estimate Standard error
+            Expected no. of rejections:     0.02          0.014
+             Power to reject 1 or more:     0.02          0.014
+                   Power to reject all:     0.00          0.000
       
 
 # printing Simes power
@@ -141,13 +145,15 @@
                      H3  0  0  1  0
                      H4  0  0  0  1
       
-      Power calculation ($power) -----------------------------------------------------
-                                      H1   H2   H3   H4
-                       Local power: 0.01 0.01 0.00 0.00
+      Power calculation ($power, $standard_error) ------------------------------------
+                                         H1      H2      H3      H4
+                       Local power:    0.01    0.01    0.00    0.00
+                    Standard error: 0.00995 0.00995 0.00000 0.00000
       
-        Expected no. of rejections: 0.02
-         Power to reject 1 or more: 0.02
-               Power to reject all: 0
+                                    Estimate Standard error
+        Expected no. of rejections:     0.02          0.014
+         Power to reject 1 or more:     0.02          0.014
+               Power to reject all:     0.00          0.000
       
 
 ---
@@ -190,13 +196,15 @@
                          H3  0  0  1  0
                          H4  0  0  0  1
       
-      Power calculation ($power) -----------------------------------------------------
-                                          H1   H2   H3   H4
-                           Local power: 0.01 0.01 0.00 0.00
+      Power calculation ($power, $standard_error) ------------------------------------
+                                             H1      H2      H3      H4
+                           Local power:    0.01    0.01    0.00    0.00
+                        Standard error: 0.00995 0.00995 0.00000 0.00000
       
-            Expected no. of rejections: 0.02
-             Power to reject 1 or more: 0.02
-                   Power to reject all: 0
+                                        Estimate Standard error
+            Expected no. of rejections:     0.02          0.014
+             Power to reject 1 or more:     0.02          0.014
+                   Power to reject all:     0.00          0.000
       
 
 # printing parametric power
@@ -244,13 +252,15 @@
                      H3  0  0  1  0
                      H4  0  0  0  1
       
-      Power calculation ($power) -----------------------------------------------------
-                                      H1   H2   H3   H4
-                       Local power: 0.02 0.00 0.00 0.00
+      Power calculation ($power, $standard_error) ------------------------------------
+                                       H1    H2    H3    H4
+                       Local power:  0.02  0.00  0.00  0.00
+                    Standard error: 0.014 0.000 0.000 0.000
       
-        Expected no. of rejections: 0.02
-         Power to reject 1 or more: 0.02
-               Power to reject all: 0
+                                    Estimate Standard error
+        Expected no. of rejections:     0.02          0.014
+         Power to reject 1 or more:     0.02          0.014
+               Power to reject all:     0.00          0.000
       
 
 ---
@@ -299,13 +309,15 @@
                          H3  0  0  1  0
                          H4  0  0  0  1
       
-      Power calculation ($power) -----------------------------------------------------
-                                          H1   H2   H3   H4
-                           Local power: 0.02 0.00 0.00 0.00
+      Power calculation ($power, $standard_error) ------------------------------------
+                                           H1    H2    H3    H4
+                           Local power:  0.02  0.00  0.00  0.00
+                        Standard error: 0.014 0.000 0.000 0.000
       
-            Expected no. of rejections: 0.02
-             Power to reject 1 or more: 0.02
-                   Power to reject all: 0
+                                        Estimate Standard error
+            Expected no. of rejections:     0.02          0.014
+             Power to reject 1 or more:     0.02          0.014
+                   Power to reject all:     0.00          0.000
       
 
 # printing blended power
@@ -373,19 +385,22 @@
        1.0000000000 0.7853981634
        0.7853981634 1.0000000000
       
-      Power calculation ($power) -----------------------------------------------------
-                                             H1            H2            H3
-                     Local power: 0.84036144578 0.20256024096 0.08960843373
-                                             H4            H5            H6
-                     Local power: 0.07304216867 0.06325301205 0.05346385542
+      Power calculation ($power, $standard_error) ------------------------------------
+                                              H1             H2             H3
+                     Local power:  0.84036144578  0.20256024096  0.08960843373
+                  Standard error: 0.010050852861 0.011028768164 0.007837715925
+                                              H4             H5             H6
+                     Local power:  0.07304216867  0.06325301205  0.05346385542
+                  Standard error: 0.007140321735 0.006679634831 0.006173048664
       
-      Expected no. of rejections: 1.322289157
-       Power to reject 1 or more: 0.8403614458
-             Power to reject all: 0.0406626506
+                                      Estimate Standard error
+      Expected no. of rejections: 1.3222891566 0.034916221437
+       Power to reject 1 or more: 0.8403614458 0.010050852861
+             Power to reject all: 0.0406626506 0.005419815234
       
-              Success measure         Power
-         .[1] || .[5] || .[6] 0.84036144578
-       .[2] && (.[5] || .[6]) 0.07003012048
+              Success measure         Power Standard error
+         .[1] || .[5] || .[6] 0.84036144578 0.010050852861
+       .[2] && (.[5] || .[6]) 0.07003012048 0.007002898642
       
       Simulation details ($details) --------------------------------------------------
               p_sim_H1        p_sim_H2        p_sim_H3        p_sim_H4
@@ -411,5 +426,56 @@
        3.199693067e-01 6.455150468e-01   TRUE  FALSE  FALSE  FALSE  FALSE  FALSE
        1.767959161e-01 1.487829955e-01   TRUE  FALSE  FALSE  FALSE  FALSE  FALSE
       ... (Use `print(x, rows = <nn>)` for more)
+      
+
+# printing a power report without standard errors
+
+    Code
+      power
+    Output
+      
+      Test parameters ($inputs) ------------------------------------------------------
+        Initial graph
+      
+        --- Hypothesis weights ---
+        H1: 1
+        H2: 0
+        H3: 0
+        H4: 0
+      
+        --- Transition weights ---
+            H1  H2  H3  H4
+        H1 0.0 0.5 0.5 0.0
+        H2 0.0 0.0 0.0 1.0
+        H3 0.0 0.5 0.0 0.5
+        H4 0.0 1.0 0.0 0.0
+      
+        Alpha = 0.025
+      
+        Test types
+        bonferroni: (H1, H2, H3, H4)
+      
+      Simulation parameters ($inputs) ------------------------------------------------
+        Testing 100 simulations with multivariate normal params:
+      
+                         H1  H2  H3  H4
+        Marginal power: 0.9 0.8 0.7 0.6
+      
+        Correlation:    H1 H2 H3 H4
+                     H1  1  0  0  0
+                     H2  0  1  0  0
+                     H3  0  0  1  0
+                     H4  0  0  0  1
+      
+      Power calculation ($power) -----------------------------------------------------
+                                      H1   H2   H3   H4
+                       Local power: 0.89 0.67 0.53 0.36
+      
+        Expected no. of rejections: 2.45
+         Power to reject 1 or more: 0.89
+               Power to reject all: 0.21
+      
+        Success measure Power
+              H1 and H2  0.67
       
 

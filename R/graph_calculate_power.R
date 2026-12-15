@@ -7,7 +7,8 @@
 #' procedure. By default, it calculate the local power, which is the probability
 #' to reject an individual hypothesis, the probability to reject at least one
 #' hypothesis, the probability to reject all hypotheses, the expected number of
-#' rejections, and the probability of user-defined success criteria.
+#' rejections, and the probability of user-defined success criteria. Monte Carlo
+#' standard errors of these values are also provided.
 #' See `vignette("shortcut-testing")` and `vignette("closed-testing")` for more
 #' illustration of power calculation.
 #'
@@ -28,12 +29,13 @@
 #'   "success" means rejecting hypotheses 1 and 2, use `sim_success = list("1
 #'   and 2" = function(x) x[1] && x[2])`. If the list is not named, the function
 #'   body will be used as the name. Lambda functions also work starting with R
-#'   4.1, e.g. `sim_success = list(\(x) x[3] || x[4])`.
+#'   4.1, e.g. `sim_success = list(\(x) x[3] || x[4])`. A warning is given if a
+#'   function does not return a single non-missing value for each simulation.
 #' @param verbose A logical scalar specifying whether the details of power
 #'   simulations should be included in results. The default is `verbose =
 #'   FALSE`.
 #'
-#' @return A `power_report` object with a list of 3 elements:
+#' @return A `power_report` object with a list of 4 elements:
 #'   * `inputs` - Input parameters, which is a list of:
 #'     * `graph` - Initial graph,
 #'     * `alpha` - Overall significance level,
@@ -53,6 +55,9 @@
 #'     * `power_success` - Power of user-defined success, which is the
 #'   proportion of simulations in which the user-defined success criterion
 #'     * `sim_success` is met.
+#'   * `standard_error` - A list of Monte Carlo standard errors of the values
+#'   in `power`, with the same elements as `power`. See Monte Carlo standard
+#'   errors below.
 #'   * `details` - An optional list of datasets showing simulated p-values and
 #'   results for each simulation.
 #'
@@ -77,6 +82,29 @@
 #'   rejected. This process is repeated `n_sim` times to produce the power
 #'   values as the proportion of simulations in which a particular success
 #'   criterion is met.
+#'
+#' @section Monte Carlo standard errors: Power values are estimated from
+#'   `sim_n` simulations, so they vary from one run of simulations to another.
+#'   The standard error of a power value measures this variation. It is
+#'   calculated as the standard deviation of the corresponding values of
+#'   individual simulations, divided by the square root of `sim_n`. For a
+#'   proportion of simulations \eqn{p}, such as the local power, this is
+#'   \deqn{\sqrt{p(1-p)/n},} where \eqn{n} is `sim_n`.
+#'
+#'   A standard error can be interpreted as follows:
+#'   * A power value plus or minus 2 standard errors is an approximate 95%
+#'   confidence interval for the power that an unlimited number of simulations
+#'   would give. For example, a power value of 0.8 from 100,000 simulations
+#'   has a standard error of about 0.0013, so this power is between about
+#'   0.797 and 0.803.
+#'   * If this interval is too wide, a larger `sim_n` is needed. Using four
+#'   times as many simulations halves the standard error.
+#'   * The difference between two power values from two runs of simulations
+#'   with different seeds has a standard error of \eqn{\sqrt{s_1^2 + s_2^2}},
+#'   where \eqn{s_1} and \eqn{s_2} are the standard errors of the two values.
+#'   A difference within 2 of these standard errors can be explained by the
+#'   simulations alone. With the same seed, the two values are not independent
+#'   and this formula does not apply.
 #'
 #' @rdname graph_calculate_power
 #'
@@ -346,23 +374,67 @@ graph_calculate_power <- function(graph,
   ]
   pattern_of_simulation <- match(rejection_pattern, distinct_patterns)
 
-  power_success <- vapply(
+  # For each function, the power and its Monte Carlo standard error are
+  # calculated from the success indicators of all simulations. A function
+  # should return a single non-missing logical or numeric value for each
+  # simulation. Otherwise, the problem is recorded to give a warning below.
+  success_summaries <- lapply(
     sim_success,
     function(fn_success) {
       success <- apply(distinct_test_results, 1, fn_success)
 
       if (
-        is.atomic(success) &&
-          is.null(dim(success)) &&
-          length(success) == nrow(distinct_test_results)
+        !is.atomic(success) ||
+          !is.null(dim(success)) ||
+          length(success) != nrow(distinct_test_results)
       ) {
-        mean(success[pattern_of_simulation])
-      } else {
         # The function does not return a single value for each set of test
-        # results, so it is applied to each simulation
-        mean(apply(simulation_test_results, 1, fn_success))
+        # results, so it is applied to each simulation. A standard error is
+        # not available without a single value for each simulation.
+        list(
+          power = mean(apply(simulation_test_results, 1, fn_success)),
+          standard_error = NA_real_,
+          problem = paste(
+            "should return a single value for each simulation but does not.",
+            "Its power is calculated from all returned values and its",
+            "standard error is NA."
+          )
+        )
+      } else if (!is.logical(success) && !is.numeric(success)) {
+        list(
+          power = NA_real_,
+          standard_error = NA_real_,
+          problem = paste(
+            "should return a logical or numeric value for each simulation",
+            "but does not. Its power and standard error are NA."
+          )
+        )
+      } else if (anyNA(success)) {
+        list(
+          power = NA_real_,
+          standard_error = NA_real_,
+          problem = paste(
+            "returns a missing value (NA) for some simulations. Its power",
+            "and standard error are NA."
+          )
+        )
+      } else {
+        success <- success[pattern_of_simulation]
+
+        list(
+          power = mean(success),
+          standard_error = standard_error_mean(success),
+          problem = NA_character_
+        )
       }
-    },
+    }
+  )
+
+  power_success <-
+    vapply(success_summaries, function(summary) summary$power, numeric(1))
+  standard_error_success <- vapply(
+    success_summaries,
+    function(summary) summary$standard_error,
     numeric(1)
   )
 
@@ -378,6 +450,29 @@ graph_calculate_power <- function(graph,
     names(power_success) <- success_fun_bodies
   }
 
+  names(standard_error_success) <- names(power_success)
+
+  # One warning for each success function with a problem, identified by its
+  # name or, without a name, by its position in the list
+  for (i in seq_along(success_summaries)) {
+    problem <- success_summaries[[i]]$problem
+
+    if (!is.na(problem)) {
+      success_name <- names(power_success)[[i]]
+
+      warning(
+        "Success function ",
+        if (!is.na(success_name) && nzchar(success_name)) {
+          paste0('"', success_name, '"')
+        } else {
+          paste("number", i)
+        },
+        " ",
+        problem
+      )
+    }
+  }
+
   # Power summaries:
   # * Local power is the probability of rejecting each individual hypothesis:
   # Mean of results for each hypothesis individually.
@@ -388,17 +483,31 @@ graph_calculate_power <- function(graph,
   # rejecting any hypothesis in the graph
   # * Power to reject all hypotheses is the mean of a success vector where
   # success is only triggered when the whole results vector is TRUE
+  num_rejected <- rowSums(simulation_test_results)
+
   power <- list(
     power_local = colMeans(simulation_test_results),
     rejection_expected = sum(simulation_test_results) / sim_n,
-    power_at_least_1 = mean(rowSums(simulation_test_results) > 0),
-    power_all =
-      mean(rowSums(simulation_test_results) == length(power_marginal)),
+    power_at_least_1 = mean(num_rejected > 0),
+    power_all = mean(num_rejected == length(power_marginal)),
     power_success = power_success
   )
 
-  # The core output of a power report is the 5 power summaries. It also includes
-  # the main testing and simulation input parameters (similar to test results).
+  # Monte Carlo standard errors of the power summaries, in the same order. A
+  # power value which is a proportion of simulations p has a standard error of
+  # sqrt(p * (1 - p) / sim_n). The expected number of rejections is the mean of
+  # the number of rejections in each simulation.
+  standard_error <- list(
+    power_local = standard_error_proportion(power$power_local, sim_n),
+    rejection_expected = standard_error_mean(num_rejected),
+    power_at_least_1 = standard_error_proportion(power$power_at_least_1, sim_n),
+    power_all = standard_error_proportion(power$power_all, sim_n),
+    power_success = standard_error_success
+  )
+
+  # The core output of a power report is the 5 power summaries and their
+  # standard errors. It also includes the main testing and simulation input
+  # parameters (similar to test results).
   # For completion, the full matrix of simulations and corresponding matrix of
   # test results are included. They are truncated in the print method so as to
   # not blow up output space. It may be preferred for these to be an optional
@@ -417,6 +526,7 @@ graph_calculate_power <- function(graph,
         sim_success = sim_success
       ),
       power = power,
+      standard_error = standard_error,
       details = if (verbose) {
         list(
           p_sim = p_sim,
@@ -426,4 +536,29 @@ graph_calculate_power <- function(graph,
     ),
     class = "power_report"
   )
+}
+
+#' Monte Carlo standard errors of power values
+#'
+#' `standard_error_mean()` gives the standard error of the mean of values from
+#' individual simulations: their standard deviation divided by the square root
+#' of the number of simulations. The standard deviation uses the number of
+#' simulations as the denominator, so that the standard error of the mean of
+#' indicators with mean `p` is `sqrt(p * (1 - p) / n)`, which is what
+#' `standard_error_proportion()` calculates directly from proportions.
+#'
+#' @param x A numeric or logical vector with one value per simulation.
+#' @param p A numeric vector of proportions of simulations.
+#' @param n The number of simulations.
+#'
+#' @return A numeric value (`standard_error_mean()`) or a numeric vector with
+#'   the names of `p` (`standard_error_proportion()`).
+#'
+#' @noRd
+standard_error_mean <- function(x) {
+  sqrt(mean((x - mean(x))^2) / length(x))
+}
+
+standard_error_proportion <- function(p, n) {
+  sqrt(p * (1 - p) / n)
 }
